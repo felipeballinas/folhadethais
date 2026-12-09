@@ -1112,6 +1112,26 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
 .ultimas a{color:var(--tinta);text-decoration:none;font-size:1.08rem;line-height:1.35}
 .ultimas a:hover{color:var(--rubrica);text-decoration:underline}
 
+/* =================== Notícias abertas e estampas =================== */
+.noticias-abertas{display:flex;flex-direction:column;gap:1.4rem}
+.noticias-abertas:empty{display:none}
+.manchete.aberta h2{font-size:clamp(1.7rem,2.6vw,2.3rem)}
+.estampa{float:right;margin:.3rem 0 .6rem 1rem;padding:5px;width:min(42%,15rem);background:#f3e2bd;border:1px solid var(--fio);box-shadow:inset 0 0 0 3px #f3e2bd,inset 0 0 0 4px #5a3a1a55,0 2px 5px -2px #0006}
+.estampa img{display:block;width:100%;height:auto;filter:sepia(.25) contrast(1.02)}
+/* Estampas em posições e tamanhos variados, como num jornal */
+.estampa-dir-p{float:right;width:min(34%,12rem);margin:.3rem 0 .5rem 1rem;transform:rotate(1.2deg)}
+.estampa-dir-m{float:right;width:min(48%,17rem);margin:.3rem 0 .6rem 1.1rem;transform:rotate(-.8deg)}
+.estampa-esq-p{float:left;width:min(34%,12rem);margin:.3rem 1rem .5rem 0;transform:rotate(-1.4deg)}
+.estampa-esq-m{float:left;width:min(46%,16rem);margin:.3rem 1.1rem .6rem 0;transform:rotate(.9deg)}
+.estampa-topo{float:none;width:100%;margin:.2rem 0 .9rem;transform:none}
+.estampa-topo img{max-height:15rem;object-fit:cover}
+.estampa-esq-p+p:first-letter,.estampa-esq-m+p:first-letter{font-size:3.4em}
+@media (max-width:44rem){
+  .estampa-dir-p,.estampa-esq-p{width:38%}
+  .estampa-dir-m,.estampa-esq-m{width:48%}
+  .estampa-topo{width:100%}
+}
+
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5932230029174264" crossorigin="anonymous"></script>
 </head>
@@ -1194,6 +1214,7 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
         <div class="corpo"><p id="news-summary"></p></div>
         <div class="assina"><span id="news-date"></span><a class="leia" id="news-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Ler o original em Tibia.com ↗</a></div>
       </article>
+      <div id="noticias-abertas" class="noticias-abertas"></div>
       <section class="caixa ultimas" aria-labelledby="ultimas-titulo">
         <span class="chapeu">Do arquivo do reino</span>
         <h2 id="ultimas-titulo">Últimas notícias</h2>
@@ -1589,10 +1610,43 @@ function loadCapa() {
   if (capaCarregada) return;
   capaCarregada = true;
   const n = (v) => Number(v).toLocaleString('pt-BR');
-  // Últimas notícias: as mais recentes depois da manchete, com o título traduzido.
+  // Notícias: a 1ª é a manchete (loadLatestNewsSlide), a 2ª e a 3ª abrem por inteiro abaixo dela,
+  // e as seguintes vão para o Arquivo do reino. Imagem só de static.tibia.com.
+  const imagemDa = (html) => {
+    const div = document.createElement('div');
+    div.innerHTML = html || '';
+    const img = [...div.querySelectorAll('img')].find((x) => (x.getAttribute('src') || '').startsWith('https://static.tibia.com/images/'));
+    return img ? img.getAttribute('src') : '';
+  };
+  // Posição e tamanho variam como num jornal; o id da notícia fixa a escolha para ela não pular a cada visita.
+  const estampaHtml = (src, id = 0) => src ? `<figure class="estampa estampa-${['dir-p', 'esq-m', 'topo', 'dir-m', 'esq-p'][Number(id) % 5]}"><img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure>` : '';
+  const resumoDe = (n) => {
+    let texto = n.content || '';
+    if (n.content_html) { const d = document.createElement('div'); d.innerHTML = n.content_html; texto = d.textContent || texto; }
+    texto = texto.replace(/([.!?:;])(?=[A-ZÀ-Ý])/g, '$1 ').replace(/\s+/g, ' ').trim();
+    return texto.length > 420 ? `${texto.slice(0, 417).replace(/\s+\S*$/, '')}…` : texto;
+  };
   api('/news/latest').then(async ({ news = [] }) => {
-    const lista = news.filter((x) => x.type === 'news').sort((a, b) => new Date(b.date) - new Date(a.date)).slice(1, 7);
-    if (!lista.length) throw new Error('vazia');
+    const todas = news.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
+    if (!todas.length) throw new Error('vazia');
+    // Imagem da manchete
+    api(`/news/id/${todas[0].id}`).then(({ news: n }) => {
+      const src = imagemDa(n?.content_html);
+      if (src) $('#news-slide .corpo').insertAdjacentHTML('afterbegin', estampaHtml(src, todas[0].id));
+    }).catch(() => {});
+    // 2ª e 3ª notícias abertas
+    const abertas = await Promise.all(todas.slice(1, 3).map(async (x) => {
+      try {
+        const { news: n } = await api(`/news/id/${x.id}`);
+        const resumo = resumoDe(n);
+        const [titulo, corpo] = await Promise.all([translateText(n.title || x.news), resumo ? translateText(resumo) : '']);
+        return `<article class="caixa manchete aberta"><span class="chapeu">Proclamação de Tibia.com</span><h2>${esc(titulo || x.news)}</h2><div class="corpo">${estampaHtml(imagemDa(n.content_html), x.id)}<p>${esc(corpo)}</p></div><div class="assina"><span>Publicada em ${esc(x.date.split('-').reverse().join('/'))} · Tradução automática</span><a class="leia" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Ler o original em Tibia.com ↗</a></div></article>`;
+      } catch { return ''; }
+    }));
+    $('#noticias-abertas').innerHTML = abertas.join('');
+    // Arquivo do reino: as seguintes, só o título traduzido
+    const lista = todas.slice(3, 9);
+    if (!lista.length) { $('.ultimas').hidden = true; return; }
     const titulos = await Promise.all(lista.map((x) => translateText(x.news).catch(() => x.news)));
     $('#ultimas-noticias').innerHTML = lista.map((x, i) =>
       `<li><time datetime="${esc(x.date)}">${esc(x.date.split('-').reverse().slice(0, 2).join('/'))}</time><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(titulos[i] || x.news)}</a></li>`).join('');
