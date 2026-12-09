@@ -1132,22 +1132,6 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
   .estampa-topo{width:100%}
 }
 
-/* =================== Folhear (page turn): a página velha vira pela lombada esquerda =================== */
-/* Só transform e opacity: a placa de vídeo anima sem redesenhar a página (filtro, sombra e máscara travavam no celular).
-   A curva vem do giro com perspectiva, da inclinação leve e do estreitamento no meio da volta. */
-::view-transition-group(root){animation-duration:1s}
-::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation-duration:1s}
-::view-transition-old(root){z-index:2;transform-origin:0 50%;backface-visibility:hidden;will-change:transform,opacity;
-  animation-name:folhaVira;animation-timing-function:cubic-bezier(.37,0,.2,1)}
-::view-transition-new(root){z-index:1;animation:none}
-@keyframes folhaVira{
-  0%  {transform:perspective(1600px) rotateY(0) skewY(0) scaleX(1);opacity:1}
-  30% {transform:perspective(1600px) rotateY(-35deg) skewY(-2deg) scaleX(.96);opacity:1}
-  60% {transform:perspective(1600px) rotateY(-75deg) skewY(-3deg) scaleX(.9);opacity:1}
-  85% {transform:perspective(1600px) rotateY(-88deg) skewY(-1deg) scaleX(.94);opacity:.6}
-  100%{transform:perspective(1600px) rotateY(-90deg) skewY(0) scaleX(1);opacity:0}
-}
-
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5932230029174264" crossorigin="anonymous"></script>
 </head>
@@ -1870,16 +1854,7 @@ document.addEventListener('click', (e) => {
 });
 function setHash(h) { try { history.replaceState(null, '', '#' + h); } catch {} }
 
-let paginaAtual = null;
-function go(h, remember = true) {
-  const pagina = String(h).replace(/^#/, '').split('/')[0] || 'char';
-  const anterior = paginaAtual;
-  paginaAtual = pagina;
-  // Não folheia na primeira abertura, numa nova busca na mesma página, sem suporte do navegador nem para quem pede menos movimento.
-  if (anterior === null || anterior === pagina || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return goAgora(h, remember);
-  document.startViewTransition(() => { goAgora(h, remember); scrollTo({ top: 0, behavior: 'instant' }); });
-}
-async function goAgora(h, remember = true) {
+async function go(h, remember = true) {
   h = String(h).replace(/^#/, '');
   const [tab = 'char', arg] = h.split('/');
   if (tab === 'home') {
