@@ -1854,9 +1854,29 @@ document.addEventListener('click', (e) => {
 });
 function setHash(h) { try { history.replaceState(null, '', '#' + h); } catch {} }
 
+let paginaAtual = null;
+function girarPagina(pagina) {
+  const anterior = paginaAtual;
+  paginaAtual = pagina;
+  // Não gira na primeira abertura, numa nova busca na mesma página nem para quem pede menos movimento.
+  if (anterior === null || anterior === pagina || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  requestAnimationFrame(() => {
+    const alvo = document.querySelector(pagina === 'home' ? '.landing-hero' : '.panel:not(.hidden)');
+    if (!alvo) return;
+    // Gira em torno do meio da tela, não do meio da página (que pode ter milhares de pixels).
+    const r = alvo.getBoundingClientRect();
+    alvo.style.transformOrigin = `50% ${Math.max(0, Math.min(r.height, innerHeight / 2 - r.top))}px`;
+    alvo.animate([
+      { transform: 'rotate(-720deg) scale(.08)', opacity: 0 },
+      { transform: 'rotate(-90deg) scale(.6)', opacity: 1, offset: .6 },
+      { transform: 'rotate(0) scale(1)', opacity: 1 }
+    ], { duration: 900, easing: 'cubic-bezier(.2,.65,.25,1)' });
+  });
+}
 async function go(h, remember = true) {
   h = String(h).replace(/^#/, '');
   const [tab = 'char', arg] = h.split('/');
+  girarPagina(tab === 'home' ? 'home' : tab);
   if (tab === 'home') {
 
     returnLivePlayerToCarousel();
