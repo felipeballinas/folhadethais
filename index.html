@@ -1089,6 +1089,18 @@ body:before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;wil
 .wrap:before{will-change:transform;filter:url(#papel-rasgado) drop-shadow(0 12px 16px #000a)}
 .canto,.prego{will-change:transform}
 
+/* =================== v4: cores no tom do pergaminho =================== */
+/* Caixas: papel um pouco mais claro e translúcido, deixando aparecer a mancha do pergaminho em vez de um branco chapado. */
+:root{--caixa:#f8ead0;--tinta:#2a1a0b;--tinta-2:#3d2a17;--tinta-3:#5e4426;--fio:#5a3a1a;--fio-leve:#5a3a1a40}
+.caixa,.panel,.gravura figure,.classificados li,.ad-slot{background-color:#faefd6b8!important;border-color:#6b4520;
+  box-shadow:0 2px 6px -2px #5a330f55,inset 0 0 0 4px transparent,inset 0 0 0 5px #6b452033,inset 0 0 40px #c08a4522!important}
+input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!important;color:var(--tinta)!important}
+@media (max-width:60rem){
+  .mobile-menu-toggle{background:transparent!important;border:0!important;border-top:1px solid var(--fio)!important;border-bottom:1px solid var(--fio)!important;box-shadow:none!important}
+  .mobile-menu-toggle:hover,.mobile-menu-toggle[aria-expanded="true"]{background:#5a3a1a12!important;color:var(--rubrica)!important}
+}
+.yasir-shortcut:hover{background:#5a3a1a12}
+
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5932230029174264" crossorigin="anonymous"></script>
 </head>
