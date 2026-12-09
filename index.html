@@ -1132,24 +1132,21 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
   .estampa-topo{width:100%}
 }
 
-/* =================== Folhear (page turn): a página velha vira pela lombada esquerda, curvando =================== */
-/* A folha é uma imagem plana; a curva vem de três truques: a borda solta encolhe numa elipse (máscara),
-   a folha estreita e inclina no meio do giro, e o brilho cai como a luz numa superfície dobrada. */
-::view-transition-group(root){animation-duration:1.15s}
-::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation-duration:1.15s}
-::view-transition-old(root){z-index:2;transform-origin:0 50%;backface-visibility:hidden;
-  animation-name:folhaVira;animation-timing-function:cubic-bezier(.4,.1,.25,1);
-  -webkit-mask-image:radial-gradient(farthest-side at 0 50%,#000 99.4%,transparent 100%);mask-image:radial-gradient(farthest-side at 0 50%,#000 99.4%,transparent 100%);
-  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 50%;mask-position:0 50%}
-::view-transition-new(root){z-index:1;animation-name:folhaRevela;animation-timing-function:cubic-bezier(.4,.1,.25,1)}
+/* =================== Folhear (page turn): a página velha vira pela lombada esquerda =================== */
+/* Só transform e opacity: a placa de vídeo anima sem redesenhar a página (filtro, sombra e máscara travavam no celular).
+   A curva vem do giro com perspectiva, da inclinação leve e do estreitamento no meio da volta. */
+::view-transition-group(root){animation-duration:1s}
+::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation-duration:1s}
+::view-transition-old(root){z-index:2;transform-origin:0 50%;backface-visibility:hidden;will-change:transform,opacity;
+  animation-name:folhaVira;animation-timing-function:cubic-bezier(.37,0,.2,1)}
+::view-transition-new(root){z-index:1;animation:none}
 @keyframes folhaVira{
-  0%  {transform:perspective(1800px) rotateY(0) skewY(0) scaleX(1);filter:brightness(1);-webkit-mask-size:400% 400%;mask-size:400% 400%}
-  25% {transform:perspective(1800px) rotateY(-28deg) skewY(-1.5deg) scaleX(.97);filter:brightness(1.06) drop-shadow(-12px 0 22px #0006);-webkit-mask-size:215% 125%;mask-size:215% 125%}
-  55% {transform:perspective(1800px) rotateY(-72deg) skewY(-3deg) scaleX(.9);filter:brightness(.86) drop-shadow(-30px 0 40px #0008);-webkit-mask-size:200% 118%;mask-size:200% 118%}
-  80% {transform:perspective(1800px) rotateY(-120deg) skewY(-1.5deg) scaleX(.95);filter:brightness(.62);-webkit-mask-size:240% 140%;mask-size:240% 140%}
-  100%{transform:perspective(1800px) rotateY(-180deg) skewY(0) scaleX(1);filter:brightness(.5);-webkit-mask-size:400% 400%;mask-size:400% 400%}
+  0%  {transform:perspective(1600px) rotateY(0) skewY(0) scaleX(1);opacity:1}
+  30% {transform:perspective(1600px) rotateY(-35deg) skewY(-2deg) scaleX(.96);opacity:1}
+  60% {transform:perspective(1600px) rotateY(-75deg) skewY(-3deg) scaleX(.9);opacity:1}
+  85% {transform:perspective(1600px) rotateY(-88deg) skewY(-1deg) scaleX(.94);opacity:.6}
+  100%{transform:perspective(1600px) rotateY(-90deg) skewY(0) scaleX(1);opacity:0}
 }
-@keyframes folhaRevela{0%{filter:brightness(.55)}60%{filter:brightness(.85)}100%{filter:brightness(1)}}
 
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5932230029174264" crossorigin="anonymous"></script>
