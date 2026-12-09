@@ -992,7 +992,7 @@ body.home-mode .capa{display:block}
 /* ---------- Telas menores ---------- */
 @media (max-width:75rem){
   .capa-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .capa-grade>.manchete{grid-column:1/-1;order:-1}
+  .capa-grade>.capa-meio{grid-column:1/-1;order:-1}
   .classificados{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:60rem){
@@ -1101,6 +1101,17 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
 }
 .yasir-shortcut:hover{background:#5a3a1a12}
 
+/* =================== Últimas notícias (sob a manchete) =================== */
+.capa-meio{display:flex;flex-direction:column;gap:1.4rem;min-width:0}
+.ultimas h2{margin:.1rem 0 .6rem;font:400 1.7rem/1.1 var(--display);color:var(--tinta);padding:0;border:0}
+.ultimas ol{list-style:none;margin:0;padding:0}
+.ultimas li{display:grid;grid-template-columns:3.4rem 1fr;gap:.6rem;align-items:baseline;padding:.5rem 0;border-top:1px dotted var(--fio)}
+.ultimas li:first-child{border-top:0}
+.ultimas li.carregando{display:block;font-style:italic;color:var(--tinta-3)}
+.ultimas time{font:600 .95rem var(--body);color:var(--rubrica);font-variant-numeric:tabular-nums}
+.ultimas a{color:var(--tinta);text-decoration:none;font-size:1.08rem;line-height:1.35}
+.ultimas a:hover{color:var(--rubrica);text-decoration:underline}
+
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5932230029174264" crossorigin="anonymous"></script>
 </head>
@@ -1176,12 +1187,19 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
           <figure><div class="moldura"><img id="boss-img" alt="" width="64" height="64" hidden></div><figcaption>Chefe do dia<b id="boss-nome">—</b></figcaption></figure>
         </div>
       </div>
+      <div class="capa-meio">
       <article class="caixa manchete" id="news-slide" aria-labelledby="news-title">
         <span class="chapeu">Proclamação de Tibia.com</span>
         <h2 id="news-title">O escriba está traduzindo a notícia mais recente…</h2>
         <div class="corpo"><p id="news-summary"></p></div>
         <div class="assina"><span id="news-date"></span><a class="leia" id="news-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Ler o original em Tibia.com ↗</a></div>
       </article>
+      <section class="caixa ultimas" aria-labelledby="ultimas-titulo">
+        <span class="chapeu">Do arquivo do reino</span>
+        <h2 id="ultimas-titulo">Últimas notícias</h2>
+        <ol id="ultimas-noticias"><li class="carregando">Consultando os arquivos…</li></ol>
+      </section>
+      </div>
       <div class="capa-dir">
         <section class="caixa" aria-labelledby="temidos">
           <span class="chapeu">Ranking de experiência</span>
@@ -1571,6 +1589,14 @@ function loadCapa() {
   if (capaCarregada) return;
   capaCarregada = true;
   const n = (v) => Number(v).toLocaleString('pt-BR');
+  // Últimas notícias: as mais recentes depois da manchete, com o título traduzido.
+  api('/news/latest').then(async ({ news = [] }) => {
+    const lista = news.filter((x) => x.type === 'news').sort((a, b) => new Date(b.date) - new Date(a.date)).slice(1, 7);
+    if (!lista.length) throw new Error('vazia');
+    const titulos = await Promise.all(lista.map((x) => translateText(x.news).catch(() => x.news)));
+    $('#ultimas-noticias').innerHTML = lista.map((x, i) =>
+      `<li><time datetime="${esc(x.date)}">${esc(x.date.split('-').reverse().slice(0, 2).join('/'))}</time><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(titulos[i] || x.news)}</a></li>`).join('');
+  }).catch(() => { $('#ultimas-noticias').innerHTML = '<li class="carregando">Os arquivos estão fechados agora.</li>'; });
   api('/highscores/all/experience/all/1').then(({ highscores }) => {
     $('#capa-ranking').innerHTML = highscores.highscore_list.slice(0, 5).map((p) =>
       `<tr><td>${p.rank}</td><td>${charLink(p.name)}<small>${esc(p.vocation)} · ${esc(p.world)}</small></td><td class="num">${n(p.level)}</td></tr>`).join('');
