@@ -1512,7 +1512,8 @@ async function loadLatestNewsSlide() {
       parsed.innerHTML = article.content_html;
       rawContent = parsed.textContent || rawContent;
     }
-    rawContent = rawContent.replace(/\s+/g, ' ').trim();
+    // Parágrafos e itens de lista do Tibia.com chegam colados ("bugs.A resistência"): devolve o espaço depois da pontuação.
+    rawContent = rawContent.replace(/([.!?:;])(?=[A-ZÀ-Ý])/g, '$1 ').replace(/\s+/g, ' ').trim();
     const excerpt = rawContent.length > 420 ? `${rawContent.slice(0, 417).replace(/\s+\S*$/, '')}…` : rawContent;
     if (!rawTitle || !excerpt) throw new Error('A notícia veio sem conteúdo.');
     const [titlePt, summaryPt] = await Promise.all([translateText(rawTitle), translateText(excerpt)]);
