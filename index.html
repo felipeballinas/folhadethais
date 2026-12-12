@@ -2288,6 +2288,14 @@ async function redAtualizarConta() {
   if (redTela === 'aprovacao' && chefe) { aprFila(); redEquipe(); }
 }
 document.addEventListener('click', async (e) => { if (e.target.closest('[data-red-sair]')) await redSb?.auth.signOut(); });
+// Envio dos formulários de entrada: aviso logo abaixo do botão, botão travado enquanto espera.
+async function redEnviar(form, espera, acao) {
+  const aviso = form.querySelector('.red-aviso'), botao = form.querySelector('button.btn'), rotulo = botao.textContent;
+  aviso.textContent = espera; botao.disabled = true; botao.textContent = espera;
+  try { aviso.textContent = await acao(Object.fromEntries(new FormData(form))) || ''; }
+  catch (err) { aviso.textContent = redErro(err); }
+  finally { botao.disabled = false; botao.textContent = rotulo; }
+}
 $('#red-entrar').addEventListener('submit', (e) => {
   e.preventDefault();
   redEnviar(e.target, 'Entrando…', async (f) => {
