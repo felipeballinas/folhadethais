@@ -1226,6 +1226,7 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
 .btn-whats::before{content:"✆";font-size:1.05em}
 .btn-whats:hover{background:#17632e}
 .materia-compartilhar{margin:1rem 0 0;text-align:right}
+.assina .btn-whats{margin-left:.6rem;font-style:normal}
 .apr-ok{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:.6rem 0;padding:.6rem .8rem;border:1px solid #1f7a3a66;background:#e7f1df;font-weight:600}
 .red-aviso{margin:0;min-height:1.2em;font:600 1rem var(--body);color:var(--rubrica)}
 .red-aviso:empty{display:none}
@@ -2079,7 +2080,8 @@ async function montarProclamacao(id) {
   const [titulo, ...trad] = await traduzirBlocos([n.title || '', ...textos]);
   blocos.forEach((el, i) => { el.textContent = trad[i] || textos[i]; });
   const estampa = img ? `<figure class="estampa estampa-dir-m"><img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure>` : '';
-  return { titulo, html: `<article class="materia-completa"><span class="chapeu">Proclamação de Tibia.com</span><h2>${esc(titulo)}</h2><div class="assina"><span>Publicada em ${esc(pubData(n.date) || n.date)} · Tradução automática</span><a class="leia" href="${esc(urlSegura(n.url) || `https://www.tibia.com/news/?subtopic=newsarchive&id=${id}`)}" target="_blank" rel="noopener noreferrer">Ler o original em Tibia.com ↗</a></div><div class="corpo">${estampa}${c.innerHTML}</div></article>` };
+  const whats = whatsBotao({ id: `tibia-${id}`, titulo, resumo: (trad[0] || '').slice(0, 200) });
+  return { titulo, html: `<article class="materia-completa"><span class="chapeu">Proclamação de Tibia.com</span><h2>${esc(titulo)}</h2><div class="assina"><span>Publicada em ${esc(pubData(n.date) || n.date)} · Tradução automática</span><a class="leia" href="${esc(urlSegura(n.url) || `https://www.tibia.com/news/?subtopic=newsarchive&id=${id}`)}" target="_blank" rel="noopener noreferrer">Ler o original em Tibia.com ↗</a>${whats}</div><div class="corpo">${estampa}${c.innerHTML}</div></article><p class="materia-compartilhar">${whats}</p>` };
 }
 async function abrirProclamacao(id) {
   const out = $('#out-materia');
@@ -2099,7 +2101,7 @@ async function abrirMateria(id) {
   if (id?.startsWith('tibia-')) return abrirProclamacao(id.slice(6));
   const lista = await materias();
   const m = id && lista.find((x) => x.id === id);
-  $('#out-materia').innerHTML = m ? `${materiaHtml(m)}<p class="materia-compartilhar">${whatsBotao(m)}</p>`
+  $('#out-materia').innerHTML = m ? `${materiaHtml(m).replace('Todas as matérias →</a>', `Todas as matérias →</a>${whatsBotao(m)}`)}<p class="materia-compartilhar">${whatsBotao(m)}</p>`
     : `<h2 class="alm-titulo">Matérias da Folha</h2>${lista.length ? `<ol class="materias-lista">${lista.map((x) => `<li><time>${esc(pubData(x.data))}</time><a href="#materia/${encodeURIComponent(x.id)}">${esc(x.titulo)}</a>${x.resumo ? `<small>${esc(x.resumo)}</small>` : ''}</li>`).join('')}</ol>` : '<p class="carregando">A redação ainda não publicou nenhuma matéria.</p>'}`;
   if (m) document.title = `${m.titulo} · Folha de Thais`;
 }
