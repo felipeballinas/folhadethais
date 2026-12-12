@@ -1141,6 +1141,69 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
 .gravura a.moldura{text-decoration:none}
 .gravura figcaption small{display:block;font:italic .9rem var(--display);font-variant-caps:normal;letter-spacing:0;color:var(--tinta-3)}
 
+/* ---------- Almanaque do reino: folhinha de arrancar, carimbos e calendário de parede ---------- */
+.alm-titulo{font-family:var(--blackletter)!important}
+.carimbo{display:inline-block;padding:.05rem .45rem;border:3px double currentColor;color:var(--rubrica);font:700 .95rem var(--body);font-variant-caps:all-small-caps;letter-spacing:.14em;transform:rotate(-5deg);opacity:.88;
+  mask-image:radial-gradient(circle at 30% 40%,#000 55%,#000c 70%,#0008 100%)}
+.em-curso{display:grid;grid-template-columns:auto 1fr;gap:.1rem .7rem;align-items:center;padding:.6rem 0;border-bottom:1px dotted var(--fio-leve)}
+.em-curso .carimbo{grid-row:span 3}
+.em-curso a{font:400 1.22rem/1.1 var(--display);color:var(--tinta)}
+.em-curso small{font-style:italic;color:var(--tinta-3)}
+.em-curso b{font:600 1rem var(--body);font-variant-caps:all-small-caps;letter-spacing:.06em;color:var(--rubrica)}
+.folhinha{position:relative;margin:1rem auto .3rem;max-width:15rem;padding:1.9rem .9rem 1.5rem;text-align:center;background:linear-gradient(180deg,#fbf5e6,#efe3c6);
+  box-shadow:0 8px 16px -12px #3a2a18aa}
+/* borda de baixo rasgada: dentes pintados com a cor da caixa por baixo */
+.folhinha:after{content:"";position:absolute;inset:auto 0 -1px;height:8px;background:conic-gradient(from -45deg at 50% 100%,#0000 90deg,var(--caixa) 0) bottom/14px 8px repeat-x}
+.folhinha:before{content:"";position:absolute;inset:0 0 auto;height:1.15rem;background:radial-gradient(circle at 28% 55%,var(--papel) 0 .2rem,#0000 .23rem),radial-gradient(circle at 72% 55%,var(--papel) 0 .2rem,#0000 .23rem),linear-gradient(180deg,var(--cera),var(--cera-2))}
+.folhinha-num{display:block;font:400 clamp(3.6rem,7vw,4.8rem)/.9 var(--blackletter);color:var(--tinta)}
+.folhinha-num.hoje{color:var(--rubrica)}
+.folhinha-rotulo{display:block;margin:.2rem 0 .35rem;font:600 .98rem var(--body);font-variant-caps:all-small-caps;letter-spacing:.12em;color:var(--rubrica)}
+.folhinha a{display:block;font:400 1.25rem/1.1 var(--display);color:var(--tinta)}
+.folhinha small{display:block;margin-top:.25rem;font-style:italic;color:var(--tinta-3)}
+.folha-caindo{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .folhinha .folha-caindo{display:block;position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,#f6eedb,#e9dbbb);box-shadow:0 6px 14px -8px #3a2a18aa;transform-origin:85% 0;animation:folhinhaCai .9s .4s cubic-bezier(.5,0,.8,.4) forwards;pointer-events:none}
+}
+@keyframes folhinhaCai{to{transform:translate(-30%,140%) rotate(-38deg);opacity:0}}
+.alm-destaques{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1.2rem;align-items:start;margin:1.2rem 0 1.6rem}
+.alm-destaques .em-curso-cartao{padding:1rem 1.1rem;border:1px solid var(--fio);background:var(--caixa-2);box-shadow:0 3px 0 -1px #00000018}
+.alm-destaques .folhinha{margin:0 auto}
+.alm-corpo{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1.6rem;align-items:start}
+.alm-mes-cab{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.4rem}
+.alm-mes-cab h3{margin:0;font:400 clamp(1.7rem,3vw,2.3rem) var(--blackletter)}
+.alm-seta{width:2.4rem;height:2.4rem;border:1px solid var(--fio);background:var(--caixa);color:var(--tinta);font:400 1.6rem/1 var(--display);cursor:pointer}
+.alm-seta:hover:not(:disabled){background:#fffaf0;color:var(--rubrica)}
+.alm-seta:disabled{opacity:.35;cursor:default}
+.alm-cal{width:100%;min-width:0!important;table-layout:fixed;border-collapse:collapse;border:2px solid var(--fio)}
+.alm-cal th{padding:.3rem 0;border-bottom:2px solid var(--fio);font:600 .95rem var(--body);font-variant-caps:all-small-caps;letter-spacing:.1em;color:var(--tinta-3);text-align:center}
+.alm-cal th:first-child{color:var(--rubrica)}
+.alm-cal td{height:6.2rem;padding:.25rem .2rem;border:1px solid var(--fio-leve);vertical-align:top;background:var(--caixa)}
+.alm-cal td.fora{background:transparent}
+.alm-cal td.fora .n{opacity:.35}
+.alm-cal .n{display:inline-grid;place-items:center;min-width:1.9rem;height:1.9rem;margin-bottom:.15rem;font:400 1.2rem var(--display);color:var(--tinta)}
+.alm-cal td:first-child .n{color:var(--rubrica)}
+.alm-cal td.hoje{background:#fffaf0}
+.alm-cal td.hoje .n{border:2px solid var(--rubrica);border-radius:52% 46% 55% 44%/48% 55% 45% 52%;transform:rotate(-8deg);color:var(--rubrica)}
+.fita{display:block;margin:2px -.2rem 0;padding:0 .3rem;height:1.25rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 .8rem/1.25rem var(--body);color:#fbf3e1;background:var(--tinta-2);text-decoration:none}
+.fita:hover{text-decoration:none;filter:brightness(1.15)}
+.fita.c0{background:var(--rubrica)}.fita.c1{background:#2f4d63}.fita.c2{background:#5b6b2e}.fita.c3{background:#6a4a1f}
+.fita.cont{color:transparent;height:.45rem;margin-top:3px}
+.fita.incerto{background-image:repeating-linear-gradient(135deg,#ffffff30 0 4px,#0000 4px 8px)}
+.alm-ano h3{font-size:1.6rem;margin:0 0 .4rem}
+.alm-lista{margin:0;padding:0;list-style:none}
+.alm-lista li{display:grid;grid-template-columns:3.2rem 1fr auto;gap:.7rem;align-items:center;padding:.55rem 0;border-bottom:1px dotted var(--fio-leve)}
+.alm-data{text-align:center;line-height:1;border:1px solid var(--fio);background:var(--caixa-2);padding:.25rem 0}
+.alm-data b{display:block;font:400 1.45rem var(--display)}
+.alm-data small{font:600 .8rem var(--body);font-variant-caps:all-small-caps;letter-spacing:.08em;color:var(--rubrica)}
+.alm-lista a{font:400 1.1rem/1.15 var(--display);color:var(--tinta)}
+.alm-lista small{display:block;font-style:italic;color:var(--tinta-3)}
+.alm-prazo{font:600 .95rem var(--body);font-variant-caps:all-small-caps;letter-spacing:.06em;color:var(--tinta-3);white-space:nowrap}
+@media (max-width:60rem){.alm-corpo{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:44rem){
+  .alm-cal td{height:3.4rem;padding:.15rem .1rem}
+  .alm-cal .n{min-width:1.5rem;height:1.5rem;font-size:1rem}
+  .fita{color:transparent;height:.4rem;margin-top:2px}
+}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5932230029174264" crossorigin="anonymous"></script>
 </head>
@@ -1172,7 +1235,7 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
               <a href="#war" data-route="war">War de guilds</a>
             </div>
           </details>
-          <a href="#party" data-route="party">Party</a><a href="#loot" data-route="loot">Loot</a><a href="#damage" data-route="damage">Forja</a><a href="#about" data-route="about">Expediente</a><a href="#live" class="live-nav-link is-checking" id="nav-live" data-route="live" aria-label="Live: verificando"><span class="live-nav-dot" aria-hidden="true"></span><span id="nav-live-label">Live…</span></a>
+          <a href="#party" data-route="party">Party</a><a href="#loot" data-route="loot">Loot</a><a href="#eventos" data-route="eventos">Almanaque</a><a href="#damage" data-route="damage">Forja</a><a href="#about" data-route="about">Expediente</a><a href="#live" class="live-nav-link is-checking" id="nav-live" data-route="live" aria-label="Live: verificando"><span class="live-nav-dot" aria-hidden="true"></span><span id="nav-live-label">Live…</span></a>
         </nav>
         <div class="channel-links" aria-label="Canais do RPUTUH"><b>Canais:</b><a href="https://www.youtube.com/@rputuh" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://www.twitch.tv/rputuh" target="_blank" rel="noopener noreferrer">Twitch</a><a href="https://www.instagram.com/rputuh" target="_blank" rel="noopener noreferrer">Instagram</a></div>
       </div>
@@ -1237,6 +1300,12 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
       </section>
       </div>
       <div class="capa-dir">
+        <section class="caixa almanaque-capa" aria-labelledby="almanaque-capa">
+          <span class="chapeu">Almanaque do reino</span>
+          <h3 id="almanaque-capa">Festas e eventos</h3>
+          <div id="capa-eventos" aria-live="polite"><p class="carregando">Consultando o almanaque…</p></div>
+          <a class="leia" href="#eventos">Abrir o almanaque →</a>
+        </section>
         <section class="caixa" aria-labelledby="temidos">
           <span class="chapeu">Ranking de experiência</span>
           <h3 id="temidos">Os mais temidos do reino</h3>
@@ -1390,6 +1459,30 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
     </div>
     <div class="row"><button type="button" class="btn" id="loot-calc">Calcular divisão</button><button type="button" class="btn" id="loot-clear">Limpar</button></div>
     <div id="out-loot" aria-live="polite"></div>
+  </section>
+
+  <section id="p-eventos" class="panel hidden">
+    <h2 class="alm-titulo">Almanaque do Reino</h2>
+    <p class="muted">Festas, eventos e mudanças de mundo do ano de Tibia, contados dia a dia. Dados da <a href="https://tibia.fandom.com/wiki/Upcoming_Events" target="_blank" rel="noopener noreferrer">TibiaWiki</a>; cada evento abre na <a href="https://www.tibiawiki.com.br/" target="_blank" rel="noopener noreferrer">TibiaWiki BR</a>. Datas marcadas com “?” ainda não foram confirmadas pela CipSoft.</p>
+    <div id="alm-destaques" class="alm-destaques" aria-live="polite"><p class="carregando">Consultando o almanaque…</p></div>
+    <div class="alm-corpo">
+      <div class="alm-mes">
+        <div class="alm-mes-cab">
+          <button type="button" class="alm-seta" id="alm-ant" aria-label="Mês anterior">‹</button>
+          <h3 id="alm-mes-titulo">—</h3>
+          <button type="button" class="alm-seta" id="alm-prox" aria-label="Próximo mês">›</button>
+        </div>
+        <table class="alm-cal" aria-labelledby="alm-mes-titulo">
+          <thead><tr><th scope="col" abbr="Domingo">Dom</th><th scope="col" abbr="Segunda">Seg</th><th scope="col" abbr="Terça">Ter</th><th scope="col" abbr="Quarta">Qua</th><th scope="col" abbr="Quinta">Qui</th><th scope="col" abbr="Sexta">Sex</th><th scope="col" abbr="Sábado">Sáb</th></tr></thead>
+          <tbody id="alm-grade"></tbody>
+        </table>
+      </div>
+      <section class="alm-ano" aria-labelledby="alm-ano-titulo">
+        <span class="chapeu">Ao longo do ano</span>
+        <h3 id="alm-ano-titulo">Próximas festas</h3>
+        <ol id="alm-lista" class="alm-lista"></ol>
+      </section>
+    </div>
   </section>
 
   <section id="p-damage" class="panel hidden">
@@ -1683,7 +1776,124 @@ function loadCapa() {
   const gravura = (img, nome, dado) => { if (!dado) return; $(nome).textContent = dado.name; const el = $(img); el.src = dado.image_url; el.alt = dado.name; el.hidden = false; };
   api('/creatures').then(({ creatures }) => gravura('#criatura-img', '#criatura-nome', creatures.boosted)).catch(() => {});
   api('/boostablebosses').then(({ boostable_bosses }) => gravura('#boss-img', '#boss-nome', boostable_bosses.boosted)).catch(() => {});
+  carregarAlmanaque().then(renderCapaEventos).catch(() => { $('#capa-eventos').innerHTML = '<p class="carregando">O almanaque não chegou hoje.</p>'; });
 }
+/* ---------- Almanaque do reino (eventos da TibiaWiki) ---------- */
+// As páginas Active/Upcoming/Future Events da TibiaWiki já trazem os dias até cada evento em style="order:N".
+const ALM_GLOSA = {
+  'Christmas': 'Natal', 'Halloween': 'Dia das Bruxas', "April's Fools": 'Mês das pegadinhas', 'Flower Month': 'Mês das flores',
+  'Masquerade Days': 'Dias de máscaras', 'Hot Cuisine Quest': 'Festival da culinária', 'Winterlight Solstice': 'Solstício de inverno',
+  'Double Experience and Skill Events': 'XP e skill em dobro', 'Rapid Respawn Events': 'Respawn acelerado',
+  'Double Daily Reward Month': 'Recompensa diária em dobro', 'Double Loot Events': 'Loot em dobro', 'Rise of Devovorga': 'A ascensão de Devovorga',
+  'Spring into Life': 'Festa da primavera', "Demon's Lullaby": 'Canção de ninar demoníaca', 'Bewitched': 'Enfeitiçados',
+  'Annual Autumn Vintage': 'Vindima de outono', 'A Piece of Cake': 'Aniversário do Tibia', "A Pirate's Death to Me": 'Evento pirata',
+  'Last Creep Standing': 'O último de pé',
+};
+const ALM_MES_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const almDia = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const almSoma = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const almChave = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+const almData = (d, extra = {}) => d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', ...extra });
+const almPrazo = (n) => n <= 0 ? 'hoje' : n === 1 ? 'amanhã' : `em ${n} dias`;
+let almanaquePromise;
+function carregarAlmanaque() {
+  const parse = (page, prop) => fetch(`${WIKI_API}?action=parse&page=${encodeURIComponent(page)}&prop=${prop}&format=json&formatversion=2&origin=*`)
+    .then((r) => r.ok ? r.json() : Promise.reject(new Error('wiki')))
+    .then((j) => { if (typeof j?.parse?.[prop] !== 'string') throw new Error('wiki'); return j.parse[prop]; });
+  almanaquePromise ||= Promise.all([
+    parse('Active_Events', 'text'), parse('Upcoming_Events', 'text'), parse('Future_Events', 'text'),
+    parse('Upcoming_Events', 'wikitext').catch(() => ''),
+  ]).then(([ativos, proximos, futuros, wikitext]) => montarEventos([ativos, proximos, futuros], wikitext, almDia(new Date())))
+    .catch((e) => { almanaquePromise = null; throw e; });
+  return almanaquePromise;
+}
+function montarEventos(htmls, wikitext, hoje) {
+  // Duração das festas de data fixa, tirada do wikitext (name=X|start_date=Mês D|end_date=Mês D).
+  const duracao = {};
+  for (const [, nome, ini, fim] of wikitext.matchAll(/name=\s*([^|}]+?)\s*\|\s*start_date=([A-Z][a-z]+ \d{1,2})\s*\|\s*end_date=([A-Z][a-z]+ \d{1,2})\s*[|}]/g)) {
+    const data = (s) => { const [m, d] = s.split(' '); return new Date(2001, ALM_MES_EN.indexOf(m), Number(d)); };
+    let dias = Math.round((data(fim) - data(ini)) / 864e5);
+    if (dias < 0) dias += 365;
+    if (dias >= 0 && !(nome in duracao)) duracao[nome] = dias;
+  }
+  const vistos = new Set();
+  const eventos = [];
+  for (const html of htmls) {
+    // DOMParser: documento inerte, nada do HTML da wiki é carregado ou executado.
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    for (const el of doc.querySelectorAll('[data-type]')) {
+      const a = el.querySelector('a[href^="/wiki/"]');
+      const dias = Number((el.getAttribute('style') || '').match(/order:\s*(-?\d+)/)?.[1]);
+      if (!a || !Number.isFinite(dias) || dias < 0) continue;
+      const nome = a.textContent.trim();
+      const ativo = el.dataset.type === 'active';
+      const ev = { nome, glosa: ALM_GLOSA[nome] || '', // Os dados vêm da TibiaWiki em inglês, mas o clique leva à TibiaWiki BR: a busca dela abre a página direto quando o título bate.
+      // shortcut: busca pelo nome em inglês, sem mapa de títulos (a BR bloqueia consulta por script); trocar por mapa se a BR liberar a API.
+      href: `https://www.tibiawiki.com.br/index.php?search=${encodeURIComponent(nome)}`, ativo, incerto: /\bmight\b/i.test(el.textContent) };
+      if (ativo) { ev.fim = almSoma(hoje, dias); ev.ini = nome in duracao ? almSoma(ev.fim, -duracao[nome]) : hoje; ev.restam = dias; }
+      else { ev.ini = almSoma(hoje, dias); ev.fim = nome in duracao ? almSoma(ev.ini, duracao[nome]) : ev.ini; ev.faltam = dias; }
+      if (ev.ini > hoje && ativo) ev.ini = hoje;
+      const chave = `${nome}|${almChave(ev.ini)}`;
+      if (vistos.has(chave)) continue;
+      vistos.add(chave);
+      eventos.push(ev);
+    }
+  }
+  eventos.sort((a, b) => a.ini - b.ini || a.nome.localeCompare(b.nome));
+  eventos.forEach((ev, i) => { ev.cor = `c${i % 4}`; });
+  return { hoje, eventos };
+}
+const almLink = (ev) => `<a href="${esc(ev.href)}" target="_blank" rel="noopener noreferrer">${esc(ev.nome)}</a>`;
+function emCursoHtml(ev) {
+  return `<div class="em-curso"><span class="carimbo">Em curso</span>${almLink(ev)}<small>${ev.glosa ? `${esc(ev.glosa)} · ` : ''}até ${esc(almData(ev.fim))}</small><b>${ev.restam ? `restam ${ev.restam} dia${ev.restam > 1 ? 's' : ''}` : 'último dia'}</b></div>`;
+}
+function folhinhaHtml(ev, arranca = false) {
+  const n = ev.faltam;
+  return `<div class="folhinha${arranca ? ' arranca' : ''}">${arranca ? '<span class="folha-caindo" aria-hidden="true"></span>' : ''}<b class="folhinha-num${n === 0 ? ' hoje' : ''}">${n === 0 ? 'Hoje' : n}${ev.incerto ? '?' : ''}</b><span class="folhinha-rotulo">${n === 0 ? 'começa' : n === 1 ? 'dia para' : 'dias para'}</span>${almLink(ev)}<small>${ev.glosa ? `${esc(ev.glosa)} · ` : ''}${esc(almData(ev.ini))}</small></div>`;
+}
+function renderCapaEventos({ eventos }) {
+  const ativos = eventos.filter((e) => e.ativo).slice(0, 2);
+  const proximo = eventos.find((e) => !e.ativo);
+  $('#capa-eventos').innerHTML = ativos.map(emCursoHtml).join('') + (proximo ? folhinhaHtml(proximo, true) : '') || '<p class="carregando">Nenhuma festa à vista.</p>';
+}
+let almMesOffset = 0;
+function renderAlmanaque(dados) {
+  const { hoje, eventos } = dados;
+  const ativos = eventos.filter((e) => e.ativo);
+  const proximos = eventos.filter((e) => !e.ativo);
+  $('#alm-destaques').innerHTML = (ativos.length ? `<div class="em-curso-cartao"><span class="chapeu">Acontecendo agora</span>${ativos.map(emCursoHtml).join('')}</div>` : '')
+    + proximos.slice(0, 3).map((e, i) => folhinhaHtml(e, i === 0)).join('');
+  $('#alm-lista').innerHTML = proximos.map((e) => `<li><span class="alm-data"><b>${e.ini.getDate()}</b><small>${esc(e.ini.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''))}</small></span><span>${almLink(e)}${e.glosa ? `<small>${esc(e.glosa)}</small>` : ''}</span><span class="alm-prazo">${almPrazo(e.faltam)}${e.incerto ? '?' : ''}</span></li>`).join('')
+    || '<li class="carregando">Nenhuma festa à vista.</li>';
+  // Calendário do mês: semanas de domingo a sábado; a fita tem nome no 1º dia do evento (ou no domingo, quando ele vira a semana).
+  const mes = new Date(hoje.getFullYear(), hoje.getMonth() + almMesOffset, 1);
+  $('#alm-mes-titulo').textContent = mes.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }).replace(/^./, (c) => c.toUpperCase());
+  $('#alm-ant').disabled = almMesOffset <= 0;
+  $('#alm-prox').disabled = almMesOffset >= 12;
+  let dia = almSoma(mes, -mes.getDay());
+  const linhas = [];
+  do {
+    const tds = [];
+    for (let i = 0; i < 7; i++, dia = almSoma(dia, 1)) {
+      const doDia = eventos.filter((e) => dia >= e.ini && dia <= e.fim);
+      const fitas = doDia.slice(0, 3).map((e) => {
+        const rotulo = +dia === +e.ini || dia.getDay() === 0 || dia.getDate() === 1;
+        return `<a class="fita ${e.cor}${rotulo ? '' : ' cont'}${e.incerto ? ' incerto' : ''}" href="${esc(e.href)}" target="_blank" rel="noopener noreferrer" title="${esc(e.nome)}${e.glosa ? ` (${esc(e.glosa)})` : ''}">${esc(e.nome)}</a>`;
+      }).join('');
+      const cls = [dia.getMonth() !== mes.getMonth() && 'fora', +dia === +hoje && 'hoje'].filter(Boolean).join(' ');
+      tds.push(`<td${cls ? ` class="${cls}"` : ''}${+dia === +hoje ? ' aria-current="date"' : ''}><span class="n">${dia.getDate()}</span>${fitas}</td>`);
+    }
+    linhas.push(`<tr>${tds.join('')}</tr>`);
+  } while (dia.getMonth() === mes.getMonth());
+  $('#alm-grade').innerHTML = linhas.join('');
+}
+async function abrirAlmanaque() {
+  try { renderAlmanaque(await carregarAlmanaque()); }
+  catch { $('#alm-destaques').innerHTML = '<p class="carregando">O almanaque não chegou da TibiaWiki. Tente de novo mais tarde.</p>'; }
+}
+$('#alm-ant').addEventListener('click', () => { almMesOffset = Math.max(0, almMesOffset - 1); abrirAlmanaque(); });
+$('#alm-prox').addEventListener('click', () => { almMesOffset = Math.min(12, almMesOffset + 1); abrirAlmanaque(); });
+
 async function loadHomeStats() {
   if (Date.now() - homeStatsAt < 5 * 60 * 1000) return;
   try {
@@ -1898,13 +2108,14 @@ async function go(h, remember = true) {
   document.body.classList.remove('home-mode');
 
   stopYoutubeVideo();
-  const t = ['char', 'world', 'scores', 'guild', 'war', 'party', 'loot', 'damage', 'about', 'live'].includes(tab) ? tab : 'char';
+  const t = ['char', 'world', 'scores', 'guild', 'war', 'party', 'loot', 'eventos', 'damage', 'about', 'live'].includes(tab) ? tab : 'char';
   const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
   const val = arg ? safeDecode(arg) : '';
   showTab(t);
   if (remember) setHash(h || t);
   try {
     if (t === 'live') { initTwitchEmbed(); renderLivePage(); }
+    if (t === 'eventos') await abrirAlmanaque();
     if (t === 'damage' && !damageVocationConfirmed) openDamageVocationPicker();
     if (t === 'char' && val) { document.querySelector('#p-char [data-form=char] input').value = val; await loadChar(val); }
     if (t === 'guild' && val) { document.querySelector('[data-form=guild] input').value = val; await loadGuild(val); }
