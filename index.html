@@ -1220,6 +1220,11 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
 .apr-item details summary{cursor:pointer;font-weight:600;color:var(--rubrica)}
 .apr-item .anuncie{max-width:20rem}
 .apr-acoes{align-items:center;gap:1rem}
+.btn-whats{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .75rem;border-radius:999px;background:#1f7a3a;color:#fff!important;font:700 .9rem var(--body);text-decoration:none!important;white-space:nowrap}
+.btn-whats::before{content:"✆";font-size:1.05em}
+.btn-whats:hover{background:#17632e}
+.materia-compartilhar{margin:1rem 0 0;text-align:right}
+.apr-ok{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:.6rem 0;padding:.6rem .8rem;border:1px solid #1f7a3a66;background:#e7f1df;font-weight:600}
 .red-aviso{margin:0;min-height:1.2em;font:600 1rem var(--body);color:var(--rubrica)}
 .red-aviso:empty{display:none}
 .red-conta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;margin:.4rem 0 .8rem;padding:.4rem .7rem;border:1px dashed var(--fio);font-style:italic}
@@ -2031,6 +2036,10 @@ function materiaCapaHtml(m, previa = false) {
 function materiaHtml(m) {
   return `<article class="materia-completa"><span class="chapeu">${esc(m.chapeu || 'Da redação')}</span><h2>${esc(m.titulo)}</h2>${m.resumo ? `<p class="materia-linha-fina">${esc(m.resumo)}</p>` : ''}<div class="assina"><span>Por ${esc(m.autor || 'Redação')}${pubData(m.data) ? ` · ${esc(pubData(m.data))}` : ''}</span><a class="leia" href="#materia">Todas as matérias →</a></div><div class="corpo">${estampaDe(m)}${corpoHtml(m.corpo)}</div></article>`;
 }
+// WhatsApp não deixa site postar sozinho em grupo: o link abre o app com o texto pronto e a pessoa escolhe para quem enviar.
+const materiaUrl = (m) => `${location.origin}${location.pathname}#materia/${encodeURIComponent(m.id)}`;
+const whatsLink = (m) => `https://wa.me/?text=${encodeURIComponent(`*${m.titulo}*${m.resumo ? `\n${m.resumo}` : ''}\n\nLeia na Folha de Thais: ${materiaUrl(m)}`)}`;
+const whatsBotao = (m, rotulo = 'Compartilhar no WhatsApp') => `<a class="btn-whats" href="${esc(whatsLink(m))}" target="_blank" rel="noopener noreferrer">${rotulo}</a>`;
 async function renderCapaMaterias() {
   const lista = await materias();
   $('#capa-materias').innerHTML = lista.slice(0, 2).map((m) => materiaCapaHtml(m)).join('');
@@ -2038,7 +2047,7 @@ async function renderCapaMaterias() {
 async function abrirMateria(id) {
   const lista = await materias();
   const m = id && lista.find((x) => x.id === id);
-  $('#out-materia').innerHTML = m ? materiaHtml(m)
+  $('#out-materia').innerHTML = m ? `${materiaHtml(m)}<p class="materia-compartilhar">${whatsBotao(m)}</p>`
     : `<h2 class="alm-titulo">Matérias da Folha</h2>${lista.length ? `<ol class="materias-lista">${lista.map((x) => `<li><time>${esc(pubData(x.data))}</time><a href="#materia/${encodeURIComponent(x.id)}">${esc(x.titulo)}</a>${x.resumo ? `<small>${esc(x.resumo)}</small>` : ''}</li>`).join('')}</ol>` : '<p class="carregando">A redação ainda não publicou nenhuma matéria.</p>'}`;
   if (m) document.title = `${m.titulo} · Folha de Thais`;
 }
@@ -2173,7 +2182,7 @@ function redErro(e) {
 }
 // Telas: #entrar (login e cadastro), #redacao (redator aprovado) e #aprovacao (só editor-chefe).
 // A guarda das telas é só conforto: quem barra de verdade são as regras do banco.
-let redTela = 'entrar', redAbrirDepois = null; // redAbrirDepois: matéria que a Mesa mandou editar
+let redTela = 'entrar', redAbrirDepois = null, aprAprovada = null; // aprAprovada: última matéria aprovada, para o botão do WhatsApp // redAbrirDepois: matéria que a Mesa mandou editar
 async function redIniciar(tela) {
   redTela = tela;
   if (tela === 'redacao') redPrevia();
@@ -2281,13 +2290,14 @@ $('#red-publicar').addEventListener('click', async () => {
   const { error } = await (editando ? q.update(linha).eq('id', editando) : q.insert(linha));
   if (error) return redStatus(redErro(error));
   redStatus(chefe ? (editando ? 'Alterações publicadas.' : 'Publicado! Já aparece no site.') : 'Enviado! Entra no ar quando o editor-chefe aprovar.');
+  if (chefe && tipo === 'materia') $('#red-status').insertAdjacentHTML('beforeend', ` ${whatsBotao({ ...x, id: editando || x.id }, 'Avisar no WhatsApp')}`);
   materiasPromise = null; renderCapaMaterias();
   redLimpar(); redListar();
 });
 const RED_SIT = { publicada: 'no ar', revisao: 'aguardando aprovação', devolvida: 'devolvida', fora: 'fora do ar' };
 async function redListar() {
   const [m, a] = await Promise.all([
-    redSb.from('materias').select('id,titulo,data,status,nota').order('data', { ascending: false }).limit(100),
+    redSb.from('materias').select('id,titulo,resumo,data,status,nota').order('data', { ascending: false }).limit(100),
     redSb.from('anuncios').select('id,titulo,inicio,fim,status,nota').order('atualizado_em', { ascending: false }).limit(100),
   ]);
   if (m.error || a.error) return void ($('#red-lista').innerHTML = `<p class="carregando">${esc(redErro(m.error || a.error))}</p>`);
@@ -2295,7 +2305,7 @@ async function redListar() {
   const botao = (acao, tipo, id, rotulo, extra = '') => `<button type="button" class="red-link${extra}" data-acao="${acao}" data-tipo="${tipo}" data-id="${esc(id)}">${rotulo}</button>`;
   const item = (tipo, r, quando) => `<li class="red-sit-${esc(r.status)}"><span class="red-tag">${tipo === 'materia' ? 'Matéria' : 'Anúncio'}</span><b>${esc(r.titulo)}</b><small>${esc(quando)} · <span class="red-sit">${esc(RED_SIT[r.status] || r.status)}</span></small>
     <span class="red-acoes">${botao('editar', tipo, r.id, 'Editar')}${r.status === 'publicada' ? botao('fora', tipo, r.id, 'Tirar do ar')
-      : r.status === 'fora' ? botao(chefe ? 'publicada' : 'revisao', tipo, r.id, chefe ? 'Pôr no ar' : 'Pedir para voltar') : ''}${chefe ? botao('apagar', tipo, r.id, 'Apagar', ' red-perigo') : ''}</span>
+      : r.status === 'fora' ? botao(chefe ? 'publicada' : 'revisao', tipo, r.id, chefe ? 'Pôr no ar' : 'Pedir para voltar') : ''}${tipo === 'materia' && r.status === 'publicada' ? whatsBotao(r, 'WhatsApp') : ''}${chefe ? botao('apagar', tipo, r.id, 'Apagar', ' red-perigo') : ''}</span>
     ${r.status === 'devolvida' && r.nota ? `<p class="red-nota">Nota do editor-chefe: ${esc(r.nota)}</p>` : ''}</li>`;
   const lis = [...m.data.map((r) => item('materia', r, pubData(r.data))), ...a.data.map((r) => item('anuncio', r, [r.inicio && `de ${pubData(r.inicio)}`, r.fim && `até ${pubData(r.fim)}`].filter(Boolean).join(' ') || 'sem data'))];
   $('#red-lista').innerHTML = lis.length ? `<ul class="red-itens">${lis.join('')}</ul>` : '<p class="carregando">Nada escrito ainda.</p>';
@@ -2339,7 +2349,8 @@ async function aprFila() {
     ...m.data.map((r) => `<article class="apr-item caixa"><span class="red-tag">Matéria · ${esc(quando(r))}</span>${materiaCapaHtml(r, true)}<details><summary>Ler a matéria inteira</summary>${materiaHtml(r)}</details>${acoes('materia', r.id)}</article>`),
     ...a.data.map((r) => `<article class="apr-item caixa"><span class="red-tag">Anúncio · ${esc(quando(r))}${r.inicio || r.fim ? ` · ${esc([r.inicio && `de ${pubData(r.inicio)}`, r.fim && `até ${pubData(r.fim)}`].filter(Boolean).join(' '))}` : ''}</span><div class="anuncie anuncio-pago">${anuncioHtml(r)}</div>${urlSegura(r.link) ? `<p class="muted">Link: ${esc(r.link)}</p>` : ''}${acoes('anuncio', r.id)}</article>`),
   ];
-  $('#apr-fila').innerHTML = itens.length ? itens.join('') : '<p class="carregando">Nada esperando aprovação.</p>';
+  const aviso = aprAprovada ? `<p class="apr-ok">“${esc(aprAprovada.titulo)}” está no ar. ${whatsBotao(aprAprovada, 'Avisar no WhatsApp')}</p>` : '';
+  $('#apr-fila').innerHTML = aviso + (itens.length ? itens.join('') : '<p class="carregando">Nada esperando aprovação.</p>');
 }
 $('#apr-fila').addEventListener('click', async (e) => {
   const ed = e.target.closest('[data-apr-editar]');
@@ -2354,6 +2365,10 @@ $('#apr-fila').addEventListener('click', async (e) => {
   b.disabled = true;
   const { error } = await redSb.from(b.dataset.tipo === 'materia' ? 'materias' : 'anuncios').update({ status: b.dataset.apr, nota: nota.trim().slice(0, 500) }).eq('id', b.dataset.id);
   if (error) { b.disabled = false; return alert(redErro(error)); }
+  if (b.dataset.tipo === 'materia' && b.dataset.apr === 'publicada') {
+    const { data } = await redSb.from('materias').select('id,titulo,resumo').eq('id', b.dataset.id).single();
+    aprAprovada = data;
+  }
   materiasPromise = null; renderCapaMaterias(); carregarAnuncio();
   redAtualizarConta();
 });
