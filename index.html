@@ -2045,6 +2045,8 @@ function materiaHtml(m) {
 // WhatsApp não deixa site postar sozinho em grupo: o link abre o app com o texto pronto e a pessoa escolhe para quem enviar.
 // O link compartilhado é a página de prévia (n/<id>.html, gerada por scripts/gerar_previas.py): ela leva título,
 // resumo e imagem para a prévia do WhatsApp e manda o leitor para #materia/<id>. Sem ela ainda, o 404.html redireciona.
+// Resumo da mensagem: começo do texto até ~180 caracteres, cortado em palavra (o 1º parágrafo às vezes é só "Caros Tibianos,").
+const resumoCurto = (t) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length <= 180 ? t : `${t.slice(0, 179).replace(/\s+\S*$/, '')}…`; };
 const previaUrl = (m) => `${location.origin}${location.pathname}n/${encodeURIComponent(m.id)}.html`;
 const whatsLink = (m) => `https://wa.me/?text=${encodeURIComponent(`*${m.titulo}*${m.resumo ? `\n${m.resumo}` : ''}\n\nLeia na Folha de Thais: ${previaUrl(m)}`)}`;
 const whatsBotao = (m, rotulo = 'Compartilhar no WhatsApp') => `<a class="btn-whats" href="${esc(whatsLink(m))}" target="_blank" rel="noopener noreferrer">${rotulo}</a>`;
@@ -2082,7 +2084,7 @@ async function montarProclamacao(id) {
   const [titulo, ...trad] = await traduzirBlocos([n.title || '', ...textos]);
   blocos.forEach((el, i) => { el.textContent = trad[i] || textos[i]; });
   const estampa = img ? `<figure class="estampa estampa-dir-m"><img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure>` : '';
-  const whats = whatsBotao({ id: `tibia-${id}`, titulo, resumo: (trad[0] || '').slice(0, 200) });
+  const whats = whatsBotao({ id: `tibia-${id}`, titulo, resumo: resumoCurto(trad.join(' ')) });
   return { titulo, html: `<article class="materia-completa"><span class="chapeu">Proclamação de Tibia.com</span><h2>${esc(titulo)}</h2><div class="assina"><span>Publicada em ${esc(pubData(n.date) || n.date)} · Tradução automática</span><a class="leia" href="${esc(urlSegura(n.url) || `https://www.tibia.com/news/?subtopic=newsarchive&id=${id}`)}" target="_blank" rel="noopener noreferrer">Ler o original em Tibia.com ↗</a>${whats}</div><div class="corpo">${estampa}${c.innerHTML}</div></article><p class="materia-compartilhar">${whats}</p>` };
 }
 async function abrirProclamacao(id) {

@@ -25,6 +25,7 @@ SITE = 'https://felipeballinas.github.io/folhadethais/'
 # Chave pública ("publishable") do Supabase, a mesma do index.html: só lê o que está no ar.
 SUPA_URL = 'https://bqbjyamoyxpccxecluec.supabase.co'
 SUPA_CHAVE = 'sb_publishable__XjY8pHf1q52DShBc1MDhQ_7tYY7wZo'
+# Banner largo (1200x630): o WhatsApp mostra cartão grande no celular com imagem assim.
 IMAGEM_PADRAO = 'https://felipeballinas.github.io/folhadethais/folha-de-thais-og.jpg'
 PASTA = Path(__file__).resolve().parent.parent / 'n'
 ID_OK = re.compile(r'^[a-z0-9-]{1,80}$')
@@ -48,16 +49,23 @@ def traduzir(texto):
 
 
 def texto_do_html(h):
+    """Texto corrido do HTML: blocos unidos com ponto só quando o bloco não termina em pontuação."""
     h = re.sub(r'<br\s*/?>', ' ', h or '', flags=re.I)
-    h = re.sub(r'</(p|li|div|h\d)>', '. ', h, flags=re.I)
-    t = html.unescape(re.sub(r'<[^>]+>', ' ', h))
-    t = re.sub(r'\s+', ' ', t).replace('. .', '.').strip()
-    return re.sub(r'\.\s*\.', '.', t)
+    blocos = re.split(r'</(?:p|li|div|h\d)>', h, flags=re.I)
+    partes = []
+    for b in blocos:
+        t = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', b))).strip()
+        if t:
+            partes.append(t if t[-1] in '.!?:;,…' else t + '.')
+    return ' '.join(partes)
 
 
 def resumir(t, n=200):
     t = re.sub(r'\s+', ' ', t or '').strip()
     return t if len(t) <= n else t[: n - 1].rsplit(' ', 1)[0] + '…'
+
+
+tamanho_padrao = '\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'
 
 
 def pagina(id_, titulo, resumo, imagem):
@@ -74,7 +82,7 @@ def pagina(id_, titulo, resumo, imagem):
 <meta property="og:title" content="{e(titulo)}">
 <meta property="og:description" content="{e(resumo)}">
 <meta property="og:url" content="{e(SITE + 'n/' + id_ + '.html')}">
-<meta property="og:image" content="{e(imagem or IMAGEM_PADRAO)}">
+<meta property="og:image" content="{e(imagem or IMAGEM_PADRAO)}">{'' if imagem else tamanho_padrao}
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
@@ -100,7 +108,7 @@ def proclamacoes():
             continue
         n = baixar_json(f"https://api.tibiadata.com/v5/news/id/{item['id']}").get('news') or {}
         bruto = n.get('content_html') or ''
-        img = next((s for s in re.findall(r'src="([^"]+)"', bruto) if s.startswith('https://static.tibia.com/images/')), '')
+        img = ''  # static.tibia.com responde 403 (desafio da Cloudflare) ao robô do WhatsApp: vai o banner da Folha
         titulo = traduzir(n.get('title') or item.get('news') or 'Proclamação de Tibia.com')
         resumo = traduzir(resumir(texto_do_html(bruto) or n.get('content') or '', 300))
         gravar(id_, pagina(id_, titulo, resumir(resumo), img))
