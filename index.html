@@ -888,6 +888,8 @@ header{position:static;display:grid;grid-template-columns:1fr auto 1fr;grid-temp
 .channel-links b{color:var(--tinta-3)}
 .channel-links a{color:var(--tinta-2)}
 .channel-links:before{color:var(--fio)}
+.channel-links a.canal-redacao{margin-left:.35rem;border:1px solid var(--rubrica);color:var(--rubrica)}
+.channel-links a.canal-redacao:hover{background:var(--rubrica);color:#fff}
 .site-logo{display:none}
 
 /* ---------- Páginas: cada painel é uma caixa de papel ---------- */
@@ -1248,6 +1250,8 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
 .red-corpo:focus{outline:2px solid var(--rubrica);outline-offset:1px}
 .red-corpo img,.materia-completa .corpo img{max-width:100%;height:auto}
 .red-corpo-html{width:100%;font:.92rem/1.5 ui-monospace,Consolas,monospace}
+.materia-completa .corpo ul{margin:.6rem 0;padding-left:1.3rem}
+.materia-completa .corpo li{margin:.25rem 0;line-height:1.55}
 .materia-completa .corpo blockquote{margin:.8rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rubrica);font-style:italic}
 @media (max-width:60rem){.red-grade{grid-template-columns:minmax(0,1fr)}.red-previa{position:static}.materias-lista li{grid-template-columns:1fr}.materias-lista small{grid-column:1}}
 
@@ -1344,7 +1348,7 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
           </details>
           <a href="#party" data-route="party">Party</a><a href="#loot" data-route="loot">Loot</a><a href="#eventos" data-route="eventos">Almanaque</a><a href="#damage" data-route="damage">Forja</a><a href="#about" data-route="about">Expediente</a><a href="#live" class="live-nav-link is-checking" id="nav-live" data-route="live" aria-label="Live: verificando"><span class="live-nav-dot" aria-hidden="true"></span><span id="nav-live-label">Live…</span></a>
         </nav>
-        <div class="channel-links" aria-label="Canais do RPUTUH"><b>Canais:</b><a href="https://www.youtube.com/@rputuh" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://www.twitch.tv/rputuh" target="_blank" rel="noopener noreferrer">Twitch</a><a href="https://www.instagram.com/rputuh" target="_blank" rel="noopener noreferrer">Instagram</a></div>
+        <div class="channel-links" aria-label="Canais do RPUTUH"><b>Canais:</b><a href="https://www.youtube.com/@rputuh" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://www.twitch.tv/rputuh" target="_blank" rel="noopener noreferrer">Twitch</a><a href="https://www.instagram.com/rputuh" target="_blank" rel="noopener noreferrer">Instagram</a><a class="canal-redacao" href="#entrar">Redação</a></div>
       </div>
     </div>
     
@@ -1398,7 +1402,7 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
         <span class="chapeu">Proclamação de Tibia.com</span>
         <h2 id="news-title">O escriba está traduzindo a notícia mais recente…</h2>
         <div class="corpo"><p id="news-summary"></p></div>
-        <div class="assina"><span id="news-date"></span><a class="leia" id="news-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Ler o original em Tibia.com ↗</a></div>
+        <div class="assina"><span id="news-date"></span><a class="leia" id="news-inteira" href="#home" hidden>Ler a proclamação inteira →</a><a class="leia" id="news-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Ler o original em Tibia.com ↗</a></div>
       </article>
       <div id="capa-materias" class="capa-materias"></div>
       <div id="noticias-abertas" class="noticias-abertas"></div>
@@ -1796,7 +1800,7 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
   <footer class="site-footer">
     <div class="site-footer-brand"><b>Folha de Thais</b> · Impresso nas oficinas de Thais. Jornal de fã; Tibia é marca da CipSoft GmbH.</div>
     <nav aria-label="Canais do RPUTUH"><a href="https://www.youtube.com/@rputuh" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://www.twitch.tv/rputuh" target="_blank" rel="noopener noreferrer">Twitch</a><a href="https://www.instagram.com/rputuh" target="_blank" rel="noopener noreferrer">Instagram</a></nav>
-    <a class="site-footer-top" href="#home">Voltar ao início ↑</a>
+    <span class="site-footer-top"><a href="#entrar">Área do redator</a> · <a href="#home">Voltar ao início ↑</a></span>
   </footer>
 </div>
 
@@ -1864,8 +1868,9 @@ async function loadLatestNewsSlide() {
     if (!rawTitle || !excerpt) throw new Error('A notícia veio sem conteúdo.');
     const [titlePt, summaryPt] = await Promise.all([translateText(rawTitle), translateText(excerpt)]);
     if (!titlePt.trim() || !summaryPt.trim()) throw new Error('A tradução não retornou conteúdo.');
-    title.textContent = titlePt;
+    title.innerHTML = `<a href="#materia/tibia-${encodeURIComponent(latest.id)}">${esc(titlePt)}</a>`;
     summary.textContent = summaryPt;
+    Object.assign($('#news-inteira'), { href: `#materia/tibia-${encodeURIComponent(latest.id)}`, hidden: false });
     date.textContent = `Publicada em ${fmtDate(article?.date || latest.date)} · Tradução automática`;
     link.href = article?.url || latest.url || `https://www.tibia.com/news/?subtopic=newsarchive&id=${latest.id}`;
     link.hidden = false;
@@ -1947,7 +1952,7 @@ function loadCapa() {
         const { news: n } = await api(`/news/id/${x.id}`);
         const resumo = resumoDe(n);
         const [titulo, corpo] = await Promise.all([translateText(n.title || x.news), resumo ? translateText(resumo) : '']);
-        return `<article class="caixa manchete aberta"><span class="chapeu">Proclamação de Tibia.com</span><h2>${esc(titulo || x.news)}</h2><div class="corpo">${estampaHtml(imagemDa(n.content_html), x.id)}<p>${esc(corpo)}</p></div><div class="assina"><span>Publicada em ${esc(x.date.split('-').reverse().join('/'))} · Tradução automática</span><a class="leia" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Ler o original em Tibia.com ↗</a></div></article>`;
+        return `<article class="caixa manchete aberta"><span class="chapeu">Proclamação de Tibia.com</span><h2><a href="#materia/tibia-${encodeURIComponent(x.id)}">${esc(titulo || x.news)}</a></h2><div class="corpo">${estampaHtml(imagemDa(n.content_html), x.id)}<p>${esc(corpo)}</p></div><div class="assina"><span>Publicada em ${esc(x.date.split('-').reverse().join('/'))} · Tradução automática</span><a class="leia" href="#materia/tibia-${encodeURIComponent(x.id)}">Ler a proclamação inteira →</a><a class="leia" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Ler o original em Tibia.com ↗</a></div></article>`;
       } catch { return ''; }
     }));
     $('#noticias-abertas').innerHTML = abertas.join('');
@@ -1956,7 +1961,7 @@ function loadCapa() {
     if (!lista.length) { $('.ultimas').hidden = true; return; }
     const titulos = await Promise.all(lista.map((x) => translateText(x.news).catch(() => x.news)));
     $('#ultimas-noticias').innerHTML = lista.map((x, i) =>
-      `<li><time datetime="${esc(x.date)}">${esc(x.date.split('-').reverse().slice(0, 2).join('/'))}</time><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(titulos[i] || x.news)}</a></li>`).join('');
+      `<li><time datetime="${esc(x.date)}">${esc(x.date.split('-').reverse().slice(0, 2).join('/'))}</time><a href="#materia/tibia-${encodeURIComponent(x.id)}">${esc(titulos[i] || x.news)}</a></li>`).join('');
   }).catch(() => { $('#ultimas-noticias').innerHTML = '<li class="carregando">Os arquivos estão fechados agora.</li>'; });
   // Rashid: rota fixa por dia (TibiaWiki); o dia de Tibia vira no server save, 10h de Berlim, daí as 10 horas a menos.
   const diaTibia = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Berlin', weekday: 'long' }).format(new Date(Date.now() - 10 * 36e5));
@@ -2044,7 +2049,54 @@ async function renderCapaMaterias() {
   const lista = await materias();
   $('#capa-materias').innerHTML = lista.slice(0, 2).map((m) => materiaCapaHtml(m)).join('');
 }
+// Proclamações de Tibia.com abrem inteiras aqui (#materia/tibia-ID), traduzidas por blocos para manter parágrafos e listas.
+const proclamacoes = new Map();
+async function traduzirBlocos(textos) {
+  const lotes = [];
+  for (const t of textos) {
+    const ult = lotes.at(-1);
+    if (ult && ult.join('\n').length + t.length < 1500) ult.push(t); else lotes.push([t]);
+  }
+  const saida = await Promise.all(lotes.map(async (lote) => {
+    const linhas = (await translateText(lote.join('\n'))).split('\n').map((x) => x.trim());
+    // se o tradutor juntou ou partiu linhas, traduz um bloco por vez para não desalinhar
+    return linhas.length === lote.length ? linhas : Promise.all(lote.map((t) => translateText(t).catch(() => t)));
+  }));
+  return saida.flat();
+}
+async function montarProclamacao(id) {
+  const { news: n } = await api(`/news/id/${id}`);
+  const doc = new DOMParser().parseFromString(n?.content_html || '', 'text/html');
+  const img = [...doc.querySelectorAll('img')].map((i) => i.getAttribute('src') || '').find((src) => src.startsWith('https://static.tibia.com/images/'));
+  doc.querySelectorAll('img').forEach((i) => i.remove());
+  doc.querySelectorAll('br').forEach((b) => b.replaceWith(' '));
+  const c = document.createElement('div');
+  c.innerHTML = limparHtml(doc.body.innerHTML);
+  // texto solto (os <div> do Tibia.com somem no filtro) vira parágrafo
+  [...c.childNodes].filter((x) => x.nodeType === 3 && x.textContent.trim()).forEach((x) => { const pp = document.createElement('p'); x.replaceWith(pp); pp.append(x); });
+  const blocos = [...c.querySelectorAll('p,li,h2,h3,h4,blockquote,figcaption')].filter((el) => !el.querySelector('p,li,ul,ol') && el.textContent.trim());
+  const textos = blocos.map((el) => el.textContent.replace(/\s+/g, ' ').trim());
+  const [titulo, ...trad] = await traduzirBlocos([n.title || '', ...textos]);
+  blocos.forEach((el, i) => { el.textContent = trad[i] || textos[i]; });
+  const estampa = img ? `<figure class="estampa estampa-dir-m"><img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure>` : '';
+  return { titulo, html: `<article class="materia-completa"><span class="chapeu">Proclamação de Tibia.com</span><h2>${esc(titulo)}</h2><div class="assina"><span>Publicada em ${esc(pubData(n.date) || n.date)} · Tradução automática</span><a class="leia" href="${esc(urlSegura(n.url) || `https://www.tibia.com/news/?subtopic=newsarchive&id=${id}`)}" target="_blank" rel="noopener noreferrer">Ler o original em Tibia.com ↗</a></div><div class="corpo">${estampa}${c.innerHTML}</div></article>` };
+}
+async function abrirProclamacao(id) {
+  const out = $('#out-materia');
+  out.innerHTML = '<p class="carregando">O escriba está traduzindo a proclamação inteira…</p>';
+  if (!/^\d+$/.test(id)) return void (out.innerHTML = '<p class="carregando">Proclamação não encontrada.</p>');
+  if (!proclamacoes.has(id)) proclamacoes.set(id, montarProclamacao(id).catch((e) => { proclamacoes.delete(id); throw e; }));
+  try {
+    const p = await proclamacoes.get(id);
+    if (location.hash !== `#materia/tibia-${id}`) return; // o leitor já foi para outro lugar
+    out.innerHTML = p.html;
+    document.title = `${p.titulo} · Folha de Thais`;
+  } catch {
+    out.innerHTML = `<p class="carregando">Não consegui trazer essa proclamação agora. <a href="https://www.tibia.com/news/?subtopic=newsarchive&id=${id}" target="_blank" rel="noopener noreferrer">Ler o original em Tibia.com ↗</a></p>`;
+  }
+}
 async function abrirMateria(id) {
+  if (id?.startsWith('tibia-')) return abrirProclamacao(id.slice(6));
   const lista = await materias();
   const m = id && lista.find((x) => x.id === id);
   $('#out-materia').innerHTML = m ? `${materiaHtml(m)}<p class="materia-compartilhar">${whatsBotao(m)}</p>`
