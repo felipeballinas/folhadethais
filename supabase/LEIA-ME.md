@@ -36,6 +36,10 @@ A chave anon é pública por natureza: ela fica visível no código do site, e q
 
 3. Entre em `#entrar`. Na **Mesa do editor-chefe** (`#aprovacao`) ficam a fila de aprovação e a lista **Cadastros e equipe**, onde aprova, bloqueia ou promove os outros redatores.
 
+## 4. Ligar o contador de acessos
+
+No **SQL Editor**, cole e rode `supabase/03-acessos.sql`. A partir daí o site no ar registra cada página aberta (sem dados pessoais) e a **Mesa do editor-chefe** mostra o painel **Acessos do site**. Só o editor-chefe vê os números.
+
 ## Quem pode o quê
 
 | | Visitante | Cadastro pendente | Redator | Editor-chefe |

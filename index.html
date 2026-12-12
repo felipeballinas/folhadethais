@@ -1240,6 +1240,19 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
 .red-tag{font:600 .8rem var(--body);font-variant-caps:all-small-caps;letter-spacing:.08em;color:var(--rubrica)}
 .red-fora b{opacity:.55;text-decoration:line-through}
 .red-novo{background:#f7e7c4}
+/* Acessos do site (Mesa do editor-chefe) */
+.ac-periodo{gap:1rem;margin:.4rem 0 .8rem}
+.ac-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.6rem}
+.ac-tile{padding:.6rem .8rem;border:1px solid var(--fio-leve);background:var(--caixa-2)}
+.ac-tile small{display:block;color:var(--tinta-3);font-style:italic}
+.ac-tile b{font:400 2rem var(--display);color:var(--tinta)}
+.ac-graf{display:flex;align-items:flex-end;gap:2px;height:9rem;margin:1rem 0 .2rem;padding-bottom:1px;border-bottom:1px solid var(--fio)}
+.ac-graf span{flex:1;min-width:2px;background:var(--rubrica);border-radius:4px 4px 0 0}
+.ac-graf span:hover{background:var(--rubrica-2)}
+.ac-eixo{display:flex;justify-content:space-between;color:var(--tinta-3);font-size:.85rem}
+.ac-listas{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:0 1.4rem;margin-top:1rem}
+.ac-listas h4{margin:.6rem 0 0;font:600 1rem var(--body)}
+.ac-listas .red-itens li{flex-wrap:nowrap;justify-content:space-between;gap:.8rem}
 .red-form input[type=file]{padding:.3rem 0;border:0;background:none;font-size:.95rem}
 .red-editor{display:grid;gap:.3rem}
 .red-rotulo{font:600 1rem var(--body)}
@@ -1663,6 +1676,10 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
     <div class="red-conta" data-red-conta hidden></div>
     <section class="red-painel" aria-labelledby="apr-fila-t"><h3 id="apr-fila-t">Aguardando aprovação</h3><div id="apr-fila"></div></section>
     <section class="red-painel" aria-labelledby="red-equipe-t"><h3 id="red-equipe-t">Cadastros e equipe</h3><div id="red-equipe"></div></section>
+    <section class="red-painel" aria-labelledby="ac-t"><h3 id="ac-t">Acessos do site</h3>
+      <div class="row ac-periodo" role="radiogroup" aria-label="Período"><label><input type="radio" name="ac-dias" value="7"> 7 dias</label><label><input type="radio" name="ac-dias" value="30" checked> 30 dias</label><label><input type="radio" name="ac-dias" value="90"> 90 dias</label></div>
+      <div id="acessos"></div>
+    </section>
   </section>
 
   <section id="p-eventos" class="panel hidden">
@@ -2302,7 +2319,7 @@ async function redAtualizarConta() {
     if (!$('#red-form').elements.autor.value) $('#red-form').elements.autor.value = redPerfil.nome || '';
     redListar();
   }
-  if (redTela === 'aprovacao' && chefe) { aprFila(); redEquipe(); }
+  if (redTela === 'aprovacao' && chefe) { aprFila(); redEquipe(); acessosResumo(); }
 }
 document.addEventListener('click', async (e) => { if (e.target.closest('[data-red-sair]')) await redSb?.auth.signOut(); });
 // Envio dos formulários de entrada: aviso logo abaixo do botão, botão travado enquanto espera.
@@ -2455,6 +2472,41 @@ $('#apr-fila').addEventListener('click', async (e) => {
   materiasPromise = null; renderCapaMaterias(); carregarAnuncio();
   redAtualizarConta();
 });
+
+// --- acessos do site (só o editor-chefe; o banco recusa para os outros) ---
+const AC_PAGINAS = { home: 'Capa', char: 'Cidadãos', world: 'Mundos', scores: 'Highscores', guild: 'Guilds', war: 'War de guilds', party: 'Party', loot: 'Loot', eventos: 'Almanaque', damage: 'Forja', about: 'Expediente', live: 'Live', materia: 'Todas as matérias' };
+async function acessosResumo() {
+  const el = $('#acessos');
+  const dias = Number(document.querySelector('input[name="ac-dias"]:checked')?.value) || 30;
+  el.innerHTML = '<p class="carregando">Contando os leitores…</p>';
+  const [{ data: r, error }, lista] = await Promise.all([redSb.rpc('resumo_acessos', { dias }), materias().catch(() => [])]);
+  if (error) return void (el.innerHTML = `<p class="carregando">${esc(/resumo_acessos/.test(error.message || '') ? 'O contador ainda não foi ligado: rode supabase/03-acessos.sql no Supabase.' : redErro(error))}</p>`);
+  const n = (v) => Number(v || 0).toLocaleString('pt-BR');
+  const dia = (d) => d.slice(8, 10) + '/' + d.slice(5, 7);
+  const nome = (rota) => {
+    if (/^materia\/tibia-\d+$/.test(rota)) return `Proclamação de Tibia.com nº ${rota.slice(14)}`;
+    if (rota.startsWith('materia/')) { const id = decodeURIComponent(rota.slice(8)); return lista.find((m) => m.id === id)?.titulo || id; }
+    return AC_PAGINAS[rota] || rota;
+  };
+  const max = Math.max(1, ...r.por_dia.map((d) => d.vistas));
+  const pico = r.por_dia.reduce((a, d) => (d.vistas > a.vistas ? d : a), r.por_dia[0]);
+  const itens = (arr, rotulo, valor) => arr.length ? `<ul class="red-itens">${arr.map((x) => `<li><span>${esc(rotulo(x))}</span><b>${n(valor(x))}</b></li>`).join('')}</ul>` : '<p class="muted">Nada ainda.</p>';
+  el.innerHTML = `<div class="ac-tiles">
+      <div class="ac-tile"><small>Visitas hoje</small><b>${n(r.hoje.visitas)}</b></div>
+      <div class="ac-tile"><small>Páginas vistas hoje</small><b>${n(r.hoje.vistas)}</b></div>
+      <div class="ac-tile"><small>Visitas em ${dias} dias</small><b>${n(r.periodo.visitas)}</b></div>
+      <div class="ac-tile"><small>Páginas vistas em ${dias} dias</small><b>${n(r.periodo.vistas)}</b></div>
+    </div>
+    <div class="ac-graf" role="img" aria-label="Páginas vistas por dia nos últimos ${dias} dias. Dia mais movimentado: ${dia(pico.dia)}, com ${n(pico.vistas)}.">${r.por_dia.map((d) => `<span style="height:${d.vistas ? Math.max(2, (d.vistas / max) * 100) : 0}%" title="${dia(d.dia)}: ${n(d.vistas)} páginas vistas, ${n(d.visitas)} visitas"></span>`).join('')}</div>
+    <div class="ac-eixo"><span>${dia(r.por_dia[0].dia)}</span><span>Páginas vistas por dia · pico ${n(pico.vistas)} em ${dia(pico.dia)}</span><span>${dia(r.por_dia.at(-1).dia)}</span></div>
+    <div class="ac-listas">
+      <div><h4>Páginas mais lidas</h4>${itens(r.paginas, (x) => nome(x.rota), (x) => x.vistas)}</div>
+      <div><h4>De onde vêm os leitores</h4>${itens(r.origens, (x) => x.origem === 'direto' ? 'Direto ou app (WhatsApp, Instagram…)' : x.origem, (x) => x.visitas)}</div>
+      <div><h4>Aparelho</h4>${itens(r.dispositivos, (x) => ({ celular: 'Celular', computador: 'Computador' })[x.dispositivo] || 'Não informado', (x) => x.visitas)}</div>
+    </div>
+    <p class="muted">Visita = uma aba aberta no site. Não conta a redação nem acessos de teste. Horário de Brasília.</p>`;
+}
+document.querySelectorAll('input[name="ac-dias"]').forEach((r) => r.addEventListener('change', acessosResumo));
 
 // --- equipe (só o editor-chefe vê e muda; o banco recusa para os outros) ---
 async function redEquipe() {
@@ -2781,6 +2833,7 @@ async function go(h, remember = true) {
   h = String(h).replace(/^#/, '');
   document.title = TITULO_SITE;
   const [tab = 'char', arg] = h.split('/');
+  registrarAcesso(tab, arg);
   if (tab === 'home') {
 
     returnLivePlayerToCarousel();
@@ -2822,6 +2875,23 @@ async function go(h, remember = true) {
   } catch (e) { msg(e.message, true); }
 }
 addEventListener('hashchange', () => go(location.hash, false));
+
+// Contador de acessos (tabela acessos, supabase/03-acessos.sql). Sem dados pessoais: página, origem, celular/computador e um código da aba.
+function registrarAcesso(tab, arg) {
+  if (location.hostname !== 'felipeballinas.github.io' || ['entrar', 'redacao', 'aprovacao'].includes(tab)) return; // só o site no ar, sem a redação
+  let s;
+  try { s = JSON.parse(sessionStorage.getItem('fdt-sessao') || 'null'); } catch {}
+  if (!s?.id) {
+    let origem = null;
+    try { const r = new URL(document.referrer); if (r.hostname !== location.hostname) origem = r.hostname.replace(/^www\./, '').slice(0, 100); } catch {}
+    s = { id: crypto.randomUUID(), origem };
+    try { sessionStorage.setItem('fdt-sessao', JSON.stringify(s)); } catch {}
+  }
+  const rota = (tab === 'materia' && arg ? `materia/${arg}` : tab || 'home').slice(0, 120);
+  fetch(`${SUPA.url}/rest/v1/acessos`, { method: 'POST', keepalive: true,
+    headers: { apikey: SUPA.chave, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({ rota, origem: s.origem, dispositivo: matchMedia('(max-width: 700px)').matches ? 'celular' : 'computador', sessao: s.id }) }).catch(() => {});
+}
 
 
 /* ---------- Tradução automática (notícia da página inicial) ---------- */
