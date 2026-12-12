@@ -580,7 +580,7 @@ nav button[aria-selected=true]{background:linear-gradient(135deg,var(--gold-2),v
 .dmg-block-head b{color:var(--gold-2)}
 .dmg-block-head small{color:var(--muted);font-size:.78rem}
 .dmg-block-head span{margin-left:auto;color:var(--muted);font-size:.78rem}
-.dmg-prof{display:grid;grid-template-columns:repeat(var(--prof-cols,7),minmax(0,1fr));gap:.35rem;align-items:start}
+.dmg-prof{display:grid;grid-template-columns:repeat(var(--prof-cols,7),minmax(0,1fr));gap:.2rem;align-items:start}
 .dmg-prof-col{display:grid;gap:.3rem;justify-items:center}
 .dmg-prof-star{color:var(--gold-2);font-size:.72rem;font-weight:700}
 .dmg-prof-btn{position:relative;display:grid;place-items:center;width:100%;max-width:3.3rem;aspect-ratio:1;padding:0;border:1px solid var(--border);border-radius:8px;background:#37291b23;color:var(--text);cursor:pointer;overflow:hidden;transition:border-color .15s var(--ease),transform .15s var(--ease)}
@@ -590,8 +590,8 @@ nav button[aria-selected=true]{background:linear-gradient(135deg,var(--gold-2),v
 .dmg-prof-btn .g.crit{color:#cc1000}.dmg-prof-btn .g.ml{color:#542287}.dmg-prof-btn .g.sk{color:#782417}.dmg-prof-btn .g.foe{color:#224f87}.dmg-prof-btn .g.leech{color:#483725}.dmg-prof-btn .g.heal{color:#228747}.dmg-prof-btn .g.def{color:#503c29}
 .dmg-prof-btn small{position:absolute;right:2px;bottom:1px;font-size:.62rem;font-weight:700;color:#8f2b1b;text-shadow:0 1px 2px #f8f4ed}
 .dmg-prof-btn.is-on{border-color:var(--gold);box-shadow:0 0 0 2px #78241755,inset 0 0 12px #78241740}
-.dmg-prof-btn.is-na{opacity:.45}
-.dmg-prof-btn.is-na.is-on{opacity:.8}
+/* perk que não entra no cálculo: mesma aparência dos outros, só a borda tracejada (o título explica) */
+.dmg-prof-btn.is-na{border-style:dashed;border-color:#1b140e66}
 .dmg-empty{margin:.2rem 0;font-size:.85rem}
 .dmg-equip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.5rem;margin-top:.6rem}
 .dmg-slot{position:relative;display:grid;gap:.3rem;padding:.5rem;border:1px dashed var(--border);border-radius:var(--radius-sm);background:#37291b15;color:var(--muted);font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
@@ -631,10 +631,26 @@ nav button[aria-selected=true]{background:linear-gradient(135deg,var(--gold-2),v
 
 /* Dano / Builds v2 — proficiências com imagens oficiais, boneco de equipamento e roda oficial */
 .dmg-prof-btn{max-width:3.4rem;background:#f3eee2;border-color:#1b140e1a}
-.dmg-prof-btn img{width:80%;height:80%;object-fit:contain;image-rendering:pixelated}
-.dmg-prof-btn img.dmg-prof-selo{position:absolute;top:2px;right:2px;width:38%;height:38%}
-.dmg-prof-btn small{font-size:.66rem;color:#87281a}
+/* Ícones de 32 px: só em 1x ou 2x exatos (fator quebrado borra a pixel art). Os de magia têm 38 px com moldura de 3 px, recortada. */
+.dmg-prof{container-type:inline-size}
+.dmg-prof-btn img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}
+.dmg-prof-btn img.ic38{width:38px;height:38px;margin:-3px;clip-path:inset(3px)}
+@container (min-width:480px){
+  .dmg-prof-btn{max-width:72px}
+  .dmg-prof-btn img{width:64px;height:64px}
+  .dmg-prof-btn img.ic38{width:76px;height:76px;margin:-6px;clip-path:inset(6px)}
+  .dmg-prof-btn img.dmg-prof-selo{width:32px;height:32px}
+}
+.dmg-prof-btn img.dmg-prof-selo{position:absolute;top:2px;right:2px;width:16px;height:16px}
+.dmg-prof-btn small{right:1px;bottom:1px;padding:0 .22rem;border:1px solid #7f261866;border-radius:3px;background:#fbf6ea;font:700 .72rem/1.15 var(--body);color:#6e1d12;text-shadow:none;font-variant-numeric:tabular-nums}
 .dmg-prof-btn.is-on{border-color:#7f2618;box-shadow:0 0 0 2px #7f261855,inset 0 0 14px #7f261833}
+/* todos apagados por padrão; acende ao passar o mouse (prévia) e de vez quando selecionado */
+.dmg-prof-btn img{opacity:.38;filter:grayscale(.7);transition:opacity .15s var(--ease),filter .15s var(--ease)}
+.dmg-prof-btn:hover img,.dmg-prof-btn:focus-visible img{opacity:.75;filter:grayscale(.2)}
+.dmg-prof-btn.is-on img{opacity:1;filter:none}
+/* selecionado: moldura vermelha grossa por cima do ícone, brilho e ✓ no canto */
+.dmg-prof-btn.is-on,.dmg-prof-btn.is-na.is-on{border-style:solid;outline:3px solid #7f2618;outline-offset:-3px;box-shadow:0 0 0 2px #f6efdd,0 0 0 4px #7f2618aa}
+.dmg-prof-btn.is-on::after{content:"✓";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#7f2618;color:#fff;font:700 11px/16px system-ui,sans-serif;text-align:center}
 .dmg-hint-left{margin:.5rem 0;font-size:.78rem}
 .dmg-equip-wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.8rem;align-items:start}
 @media (max-width:40rem){.dmg-equip-wrap{grid-template-columns:minmax(0,1fr)}}
@@ -1145,6 +1161,23 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
 .yasir-gravura{cursor:pointer}
 .yasir-gravura .moldura{width:100%;padding:0;color:inherit;cursor:pointer}
 .yasir-gravura:hover b{color:var(--rubrica)}
+/* Pódio dos Highscores: três degraus de madeira, selos de cera em ouro, prata e bronze */
+.podio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:.6rem;max-width:44rem;margin:1rem auto 1.6rem;padding:0;list-style:none}
+.podio li{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.podio li>a{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 1.3rem/1.15 var(--display);color:var(--tinta)}
+.podio-1>a{font-size:1.55rem}
+.podio small{font-style:italic;color:var(--tinta-3);line-height:1.2}
+.podio b{max-width:100%;overflow-wrap:anywhere;margin:.2rem 0 .45rem;font:600 1.05rem var(--body);color:var(--rubrica);font-variant-numeric:tabular-nums}
+.podio-selo{display:grid;place-items:center;width:3.4rem;height:3.4rem;margin-bottom:.35rem;border-radius:47% 53% 50% 50%/52% 48% 52% 48%;font:700 1.15rem var(--display);color:#fff8e6;text-shadow:0 1px 0 #0006;box-shadow:0 2px 0 #0004,inset 0 0 0 4px #0002,inset 0 0 0 5px #fff3}
+.podio-1 .podio-selo{width:4.2rem;height:4.2rem;font-size:1.4rem;background:radial-gradient(circle at 35% 30%,#f3d77a,#c59a2c 50%,#8a6410)}
+.podio-2 .podio-selo{background:radial-gradient(circle at 35% 30%,#f1f1ec,#b5b4ad 50%,#77766f)}
+.podio-3 .podio-selo{background:radial-gradient(circle at 35% 30%,#e7b289,#a8642f 50%,#6e3a13)}
+.podio-degrau{display:grid;place-items:center;align-self:stretch;border:1px solid var(--fio);border-bottom-width:3px;background:linear-gradient(180deg,#e7d6b1,#d6c093);font:400 2.4rem var(--blackletter);color:var(--tinta-2);box-shadow:inset 0 0 0 4px #ffffff30}
+.podio-1 .podio-degrau{height:6.5rem;font-size:3rem;background:linear-gradient(180deg,#efdfba,#dcc597)}
+.podio-2 .podio-degrau{height:4.5rem}
+.podio-3 .podio-degrau{height:3.2rem}
+@media (prefers-reduced-motion:no-preference){.podio li{animation:folhaSobe .6s var(--ease) both}.podio-1{animation-delay:.25s!important}.podio-3{animation-delay:.12s!important}}
+@media (max-width:44rem){.podio li>a{font-size:1.05rem}.podio-1>a{font-size:1.2rem}.podio small{font-size:.8rem}.podio b{font-size:.82rem}.podio-selo{width:2.8rem;height:2.8rem}.podio-1 .podio-selo{width:3.4rem;height:3.4rem}}
 /* ---------- Almanaque do reino: folhinha de arrancar, carimbos e calendário de parede ---------- */
 .alm-titulo{font-family:var(--blackletter)!important}
 .carimbo{display:inline-block;padding:.05rem .45rem;border:3px double currentColor;color:var(--rubrica);font:700 .95rem var(--body);font-variant-caps:all-small-caps;letter-spacing:.14em;transform:rotate(-5deg);opacity:.88;
@@ -2424,7 +2457,7 @@ function ensureWorlds() {
   return (worldsReady ??= api('/worlds').then(({ worlds }) => {
     const list = (worlds.regular_worlds ?? []).slice().sort((a, b) => a.name.localeCompare(b.name));
     const opts = list.map((w) => `<option value="${esc(w.name)}">${esc(w.name)} (${w.players_online} online)</option>`).join('');
-    $('#sel-world').innerHTML = opts; $('#sel-sw').innerHTML = opts;
+    $('#sel-world').innerHTML = opts; $('#sel-sw').innerHTML = '<option value="all">Todos os mundos (ranking geral)</option>' + opts;
     $('#sel-cat').innerHTML = Object.entries(CATS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
   }).catch((e) => { worldsReady = null; throw e; }));
 }
@@ -2464,9 +2497,15 @@ async function loadScores(p) {
   await run(out, async () => {
     const { highscores: h } = await api(`/highscores/${encodeURIComponent(w)}/${cat}/all/${p}`);
     const total = h.highscore_page?.total_pages ?? 1;
-    out.innerHTML = `
-      <div class="tbl"><table><thead><tr><th class="n">#</th><th>Nome</th><th>Vocação</th><th class="n">Nível</th><th class="n">${esc(CATS[cat])}</th></tr></thead><tbody>
-        ${(h.highscore_list ?? []).map((r) => `<tr><td class="n">${esc(r.rank)}</td><td>${charLink(r.name)}</td><td>${esc(r.vocation)}</td>
+    // Pódio na 1ª página: 2º à esquerda, 1º no meio (mais alto), 3º à direita.
+    const lista = h.highscore_list ?? [];
+    const podio = p === 1 && lista.length >= 3 ? `<ol class="podio" aria-label="Pódio: os três primeiros">${[1, 0, 2].map((i) => {
+      const r = lista[i];
+      return `<li class="podio-${i + 1}"><span class="podio-selo">${esc(r.rank)}º</span>${charLink(r.name)}<small>${esc(r.vocation)} · ${esc(r.world)}</small><b>${Number(r.value).toLocaleString('pt-BR')}</b><span class="podio-degrau" aria-hidden="true">${i + 1}</span></li>`;
+    }).join('')}</ol>` : '';
+    out.innerHTML = `${podio}
+      <div class="tbl"><table><thead><tr><th class="n">#</th><th>Nome</th><th>Vocação</th><th>Mundo</th><th class="n">Nível</th><th class="n">${esc(CATS[cat])}</th></tr></thead><tbody>
+        ${(h.highscore_list ?? []).map((r) => `<tr><td class="n">${esc(r.rank)}</td><td>${charLink(r.name)}</td><td>${esc(r.vocation)}</td><td><a href="#world/${encodeURIComponent(r.world)}">${esc(r.world)}</a></td>
           <td class="n">${esc(r.level)}</td><td class="n">${Number(r.value).toLocaleString('pt-BR')}</td></tr>`).join('')}
       </tbody></table></div>
       <div class="pager"><button class="btn" id="prev" ${p <= 1 ? 'disabled' : ''}>Anterior</button>
@@ -3356,7 +3395,7 @@ function dmgPerkId(name) {
 async function dmgLoadData() {
   if (dmgData) return dmgData;
   try {
-    const [prof, equip, wheel] = await Promise.all(['proficiencias', 'equipamentos', 'wheel'].map((f) => fetch(`${DMG_DATA_URL}${f}.json?v=20261114`).then((r) => { if (!r.ok) throw new Error(`${f}.json respondeu ${r.status}`); return r.json(); })));
+    const [prof, equip, wheel] = await Promise.all(['proficiencias', 'equipamentos', 'wheel'].map((f) => fetch(`${DMG_DATA_URL}${f}.json?v=20261212`).then((r) => { if (!r.ok) throw new Error(`${f}.json respondeu ${r.status}`); return r.json(); })));
     const armas = new Map(Object.entries(prof.armas).map(([k, v]) => [dmgNorm(k), v]));
     dmgData = { prof, armas, equip, wheel, itemByName: new Map(equip.itens.map((i) => [i.n.toLowerCase(), i])) };
     dmgDataError = '';
@@ -3604,10 +3643,13 @@ function dmgRenderProf(side) {
   box.style.setProperty('--prof-cols', table.length);
   box.innerHTML = table.map((opts, lvl) => `<div class="dmg-prof-col"><span class="dmg-prof-star">★${lvl + 1}</span>${opts.map((b, i) => {
     const supported = !!dmgPerkFromText(b.t);
-    const img = dmgProfImages(b.t);
     const on = ex.prof[lvl] === i;
+    // Ícones já resolvidos no JSON (recortes da TibiaWiki em inglês); sem eles, cai na busca por nome de arquivo.
+    let icones;
+    if (b.img) icones = `<img src="${esc(b.img)}"${/window-width\/38\b/.test(b.img) ? ' class="ic38"' : ''} alt="" loading="lazy" decoding="async">${b.selo ? `<img src="${esc(b.selo)}" alt="" class="dmg-prof-selo" loading="lazy" decoding="async">` : ''}`;
+    else { const img = dmgProfImages(b.t); icones = `<img data-wiki-file="${esc(img.base)}" alt="" data-fallback="<span class=&quot;g&quot;>•</span>">${img.selo ? `<img data-wiki-file="${esc(img.selo)}" alt="" class="dmg-prof-selo">` : ''}`; }
     return `<button type="button" class="dmg-prof-btn${on ? ' is-on' : ''}${supported ? '' : ' is-na'}" data-dmg-prof-pick="${side}:${lvl}:${i}" title="${esc(b.t)}${supported ? '' : ' — não altera o cálculo de dano'}" aria-pressed="${on}" aria-label="Nível ${lvl + 1}: ${esc(b.t)}">
-      <img data-wiki-file="${esc(img.base)}" alt="" data-fallback="<span class=&quot;g&quot;>•</span>">${img.selo ? `<img data-wiki-file="${esc(img.selo)}" alt="" class="dmg-prof-selo">` : ''}<small>${esc(dmgProfValue(b.t))}</small></button>`;
+      ${icones}<small>${esc(dmgProfValue(b.t))}</small></button>`;
   }).join('')}</div>`).join('');
   dmgLoadIcons(box);
 }
