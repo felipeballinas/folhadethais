@@ -1141,6 +1141,10 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
 .gravura a.moldura{text-decoration:none}
 .gravura figcaption small{display:block;font:italic .9rem var(--display);font-variant-caps:normal;letter-spacing:0;color:var(--tinta-3)}
 
+/* Yasir na coluna da capa: mesma gravura do Rashid, a figura inteira abre o diálogo */
+.yasir-gravura{cursor:pointer}
+.yasir-gravura .moldura{width:100%;padding:0;color:inherit;cursor:pointer}
+.yasir-gravura:hover b{color:var(--rubrica)}
 /* ---------- Almanaque do reino: folhinha de arrancar, carimbos e calendário de parede ---------- */
 .alm-titulo{font-family:var(--blackletter)!important}
 .carimbo{display:inline-block;padding:.05rem .45rem;border:3px double currentColor;color:var(--rubrica);font:700 .95rem var(--body);font-variant-caps:all-small-caps;letter-spacing:.14em;transform:rotate(-5deg);opacity:.88;
@@ -1215,9 +1219,6 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
     <p class="jornal-lema">"Toda notícia do reino, do Rook a Roshamuul"</p>
     <div class="header-utilities">
       <div class="header-clock" role="group" aria-label="Ver horário atual na Terra e no Tibia"><span><small>Terra</small><time id="corner-earth-time">--:--</time></span><i aria-hidden="true"></i><span><small>Tibia</small><time id="corner-tibia-time">--:--</time></span></div>
-      <button class="yasir-shortcut" id="yasir-open" type="button" aria-haspopup="dialog" aria-controls="yasir-dialog" aria-label="Localizar Yasir, ver os mundos com Oriental Trader ativa">
-        <img src="https://static.wikia.nocookie.net/tibia/images/4/4a/Yasir.gif/revision/latest?path-prefix=en" alt="" width="36" height="36" loading="lazy"><span>Localizar Yasir</span>
-      </button>
     </div>
     <div class="jornal-data"><span>Ano I · Nº <b id="edicao-numero">—</b></span><span id="edicao-data">Thais</span><span class="home-stat"><b id="home-online">—</b> aventureiros acordados em <b id="home-worlds">—</b> mundos</span></div>
     <div class="header-navigation">
@@ -1278,6 +1279,7 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
           <figure><div class="moldura"><img id="criatura-img" alt="" width="64" height="64" hidden></div><figcaption>Criatura do dia<b id="criatura-nome">—</b></figcaption></figure>
           <figure><div class="moldura"><img id="boss-img" alt="" width="64" height="64" hidden></div><figcaption>Chefe do dia<b id="boss-nome">—</b></figcaption></figure>
           <figure><a class="moldura" href="https://tibia.fandom.com/wiki/Rashid" target="_blank" rel="noopener noreferrer" aria-label="Rashid na TibiaWiki"><img src="https://static.wikia.nocookie.net/tibia/images/f/f5/Rashid.gif/revision/latest?path-prefix=en" alt="" width="64" height="64" loading="lazy"></a><figcaption>Rashid hoje<b id="rashid-cidade">—</b><small id="rashid-ate"></small></figcaption></figure>
+          <figure class="yasir-gravura"><button type="button" class="moldura" id="yasir-open" aria-haspopup="dialog" aria-controls="yasir-dialog" aria-label="Localizar Yasir, ver os mundos com Oriental Trader ativa"><img src="https://static.wikia.nocookie.net/tibia/images/4/4a/Yasir.gif/revision/latest?path-prefix=en" alt="" width="64" height="64" loading="lazy"></button><figcaption>Oriental Trader<b>Localizar Yasir</b><small>mundos onde ele está hoje</small></figcaption></figure>
         </div>
         <a class="anuncie" href="https://www.instagram.com/rputuh" target="_blank" rel="noopener noreferrer">
           <span class="anuncie-chapeu">Espaço reservado</span>
@@ -2925,6 +2927,7 @@ $('#yasir-open').addEventListener('click', () => {
   yasirDialog.showModal();
   loadYasirWorlds();
 });
+$('.yasir-gravura').addEventListener('click', (e) => { if (!e.target.closest('#yasir-open')) $('#yasir-open').click(); });
 $('#yasir-close').addEventListener('click', () => yasirDialog.close());
 $('#yasir-done').addEventListener('click', () => yasirDialog.close());
 $('#yasir-refresh').addEventListener('click', () => loadYasirWorlds(true));
