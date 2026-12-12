@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Folha de Thais</title>
+<meta name="robots" content="noindex">
+<script>
+  // Página de prévia (n/<id>.html) que a rotina ainda não gerou: abre a matéria direto no site.
+  (function () {
+    var base = location.pathname.replace(/\/n\/[^/]*$/, '/').replace(/\/[^/]*$/, '/');
+    var m = location.pathname.match(/\/n\/([a-z0-9-]{1,80})\.html$/);
+    location.replace(base + (m ? '#materia/' + m[1] : '#home'));
+  })();
+</script>
+</head>
+<body><p><a href="./">Voltar à Folha de Thais</a></p></body>
+</html>

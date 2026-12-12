@@ -1,0 +1,44 @@
+# Gera as páginas de prévia de compartilhamento (n/<id>.html) para o WhatsApp
+# mostrar título, resumo e imagem de cada notícia e matéria. Ver scripts/gerar_previas.py.
+name: Prévias de compartilhamento
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/gerar_previas.py', '.github/workflows/previas.yml']
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: previas
+  cancel-in-progress: false
+
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Gerar prévias
+        run: python scripts/gerar_previas.py
+      - name: Gravar no repositório e republicar o site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A n
+          if git diff --cached --quiet; then echo "Nada mudou."; exit 0; fi
+          git config user.name "folha-de-thais-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Prévias de compartilhamento atualizadas"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # push feito com o token da rotina pode não disparar a publicação do Pages sozinho
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

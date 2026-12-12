@@ -12,16 +12,16 @@
 <meta property="og:description" content="Notícias, ranking, mundos e ferramentas para quem joga Tibia, num jornal do reino.">
 <meta property="og:url" content="https://felipeballinas.github.io/folhadethais/">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:image" content="https://rputuh.com.br/Miniatura-whatsapp.jpg">
-<meta property="og:image:secure_url" content="https://rputuh.com.br/Miniatura-whatsapp.jpg">
+<meta property="og:image" content="https://felipeballinas.github.io/folhadethais/folha-de-thais-og.jpg">
+<meta property="og:image:secure_url" content="https://felipeballinas.github.io/folhadethais/folha-de-thais-og.jpg">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1365">
-<meta property="og:image:height" content="768">
-<meta property="og:image:alt" content="Logo Gameplay RPUTUH diante de uma fortaleza Tibiana em chamas">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Folha de Thais: pergaminho com o nome do jornal, pena e selo de cera diante do castelo de Thais">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Folha de Thais · O noticiário do reino">
 <meta name="twitter:description" content="Notícias, ranking, mundos e ferramentas para quem joga Tibia, num jornal do reino.">
-<meta name="twitter:image" content="https://rputuh.com.br/Miniatura-whatsapp.jpg">
+<meta name="twitter:image" content="https://felipeballinas.github.io/folhadethais/folha-de-thais-og.jpg">
 <link rel="icon" type="image/png" sizes="32x32" href="icone-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -2043,8 +2043,10 @@ function materiaHtml(m) {
   return `<article class="materia-completa"><span class="chapeu">${esc(m.chapeu || 'Da redação')}</span><h2>${esc(m.titulo)}</h2>${m.resumo ? `<p class="materia-linha-fina">${esc(m.resumo)}</p>` : ''}<div class="assina"><span>Por ${esc(m.autor || 'Redação')}${pubData(m.data) ? ` · ${esc(pubData(m.data))}` : ''}</span><a class="leia" href="#materia">Todas as matérias →</a></div><div class="corpo">${estampaDe(m)}${corpoHtml(m.corpo)}</div></article>`;
 }
 // WhatsApp não deixa site postar sozinho em grupo: o link abre o app com o texto pronto e a pessoa escolhe para quem enviar.
-const materiaUrl = (m) => `${location.origin}${location.pathname}#materia/${encodeURIComponent(m.id)}`;
-const whatsLink = (m) => `https://wa.me/?text=${encodeURIComponent(`*${m.titulo}*${m.resumo ? `\n${m.resumo}` : ''}\n\nLeia na Folha de Thais: ${materiaUrl(m)}`)}`;
+// O link compartilhado é a página de prévia (n/<id>.html, gerada por scripts/gerar_previas.py): ela leva título,
+// resumo e imagem para a prévia do WhatsApp e manda o leitor para #materia/<id>. Sem ela ainda, o 404.html redireciona.
+const previaUrl = (m) => `${location.origin}${location.pathname}n/${encodeURIComponent(m.id)}.html`;
+const whatsLink = (m) => `https://wa.me/?text=${encodeURIComponent(`*${m.titulo}*${m.resumo ? `\n${m.resumo}` : ''}\n\nLeia na Folha de Thais: ${previaUrl(m)}`)}`;
 const whatsBotao = (m, rotulo = 'Compartilhar no WhatsApp') => `<a class="btn-whats" href="${esc(whatsLink(m))}" target="_blank" rel="noopener noreferrer">${rotulo}</a>`;
 async function renderCapaMaterias() {
   const lista = await materias();
