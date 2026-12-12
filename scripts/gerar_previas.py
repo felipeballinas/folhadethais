@@ -29,6 +29,8 @@ SUPA_CHAVE = 'sb_publishable__XjY8pHf1q52DShBc1MDhQ_7tYY7wZo'
 IMAGEM_PADRAO = 'https://felipeballinas.github.io/folhadethais/folha-de-thais-og.jpg'
 PASTA = Path(__file__).resolve().parent.parent / 'n'
 ID_OK = re.compile(r'^[a-z0-9-]{1,80}$')
+# notícia de Tibia.com é só tibia-<número>; uma matéria pode começar com "tibia-" (ex.: "Tibia Coins e…")
+DE_TIBIA = re.compile(r'^tibia-\d+$')
 
 
 def baixar_json(url, cabecalhos=None):
@@ -120,14 +122,14 @@ def materias():
     vivas = set()
     for m in linhas:
         id_ = m.get('id') or ''
-        if not ID_OK.match(id_) or id_.startswith('tibia-'):
+        if not ID_OK.match(id_) or DE_TIBIA.match(id_):
             continue
         vivas.add(id_)
         img = m.get('imagem') if str(m.get('imagem') or '').startswith('https://') else ''
         gravar(id_, pagina(id_, m.get('titulo') or 'Folha de Thais', resumir(m.get('resumo') or texto_do_html(m.get('corpo'))), img))
     # matéria que saiu do ar perde a página de prévia (as de Tibia.com ficam)
     for arq in PASTA.glob('*.html'):
-        if not arq.stem.startswith('tibia-') and arq.stem not in vivas:
+        if not DE_TIBIA.match(arq.stem) and arq.stem not in vivas:
             arq.unlink()
             print('apagada', arq.name)
 

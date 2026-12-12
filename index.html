@@ -1131,8 +1131,9 @@ input,select,textarea{background:#fbf1dbcc!important;border-color:#8a6236!import
 .ultimas a:hover{color:var(--rubrica);text-decoration:underline}
 
 /* =================== Notícias abertas e estampas =================== */
-.noticias-abertas{display:flex;flex-direction:column;gap:1.4rem}
-.noticias-abertas:empty{display:none}
+/* matérias e notícias abertas entram direto na coluna, para a capa ordenar tudo por data (ordenarCapa) */
+.noticias-abertas,.capa-materias{display:contents}
+.capa-meio>.ultimas{order:99}
 .manchete.aberta h2{font-size:clamp(1.7rem,2.6vw,2.3rem)}
 .estampa{float:right;margin:.3rem 0 .6rem 1rem;padding:5px;width:min(42%,15rem);background:#f3e2bd;border:1px solid var(--fio);box-shadow:inset 0 0 0 3px #f3e2bd,inset 0 0 0 4px #5a3a1a55,0 2px 5px -2px #0006}
 .estampa img{display:block;width:100%;height:auto;filter:sepia(.25) contrast(1.02)}
@@ -1872,6 +1873,8 @@ async function loadLatestNewsSlide() {
     title.innerHTML = `<a href="#materia/tibia-${encodeURIComponent(latest.id)}">${esc(titlePt)}</a>`;
     summary.textContent = summaryPt;
     Object.assign($('#news-inteira'), { href: `#materia/tibia-${encodeURIComponent(latest.id)}`, hidden: false });
+    $('#news-slide').dataset.quando = Date.parse(article?.date || latest.date) || 0;
+    ordenarCapa();
     date.textContent = `Publicada em ${fmtDate(article?.date || latest.date)} · Tradução automática`;
     link.href = article?.url || latest.url || `https://www.tibia.com/news/?subtopic=newsarchive&id=${latest.id}`;
     link.hidden = false;
@@ -1953,10 +1956,11 @@ function loadCapa() {
         const { news: n } = await api(`/news/id/${x.id}`);
         const resumo = resumoDe(n);
         const [titulo, corpo] = await Promise.all([translateText(n.title || x.news), resumo ? translateText(resumo) : '']);
-        return `<article class="caixa manchete aberta"><span class="chapeu">Proclamação de Tibia.com</span><h2><a href="#materia/tibia-${encodeURIComponent(x.id)}">${esc(titulo || x.news)}</a></h2><div class="corpo">${estampaHtml(imagemDa(n.content_html), x.id)}<p>${esc(corpo)}</p></div><div class="assina"><span>Publicada em ${esc(x.date.split('-').reverse().join('/'))} · Tradução automática</span><a class="leia" href="#materia/tibia-${encodeURIComponent(x.id)}">Ler a proclamação inteira →</a><a class="leia" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Ler o original em Tibia.com ↗</a></div></article>`;
+        return `<article class="caixa manchete aberta" data-quando="${Date.parse(x.date) || 0}"><span class="chapeu">Proclamação de Tibia.com</span><h2><a href="#materia/tibia-${encodeURIComponent(x.id)}">${esc(titulo || x.news)}</a></h2><div class="corpo">${estampaHtml(imagemDa(n.content_html), x.id)}<p>${esc(corpo)}</p></div><div class="assina"><span>Publicada em ${esc(x.date.split('-').reverse().join('/'))} · Tradução automática</span><a class="leia" href="#materia/tibia-${encodeURIComponent(x.id)}">Ler a proclamação inteira →</a><a class="leia" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Ler o original em Tibia.com ↗</a></div></article>`;
       } catch { return ''; }
     }));
     $('#noticias-abertas').innerHTML = abertas.join('');
+    ordenarCapa();
     // Arquivo do reino: as seguintes, só o título traduzido
     const lista = todas.slice(3, 9);
     if (!lista.length) { $('.ultimas').hidden = true; return; }
@@ -2037,7 +2041,7 @@ function corpoHtml(texto) {
 const estampaDe = (m) => imgSegura(m.imagem) ? `<figure class="estampa estampa-topo"><img src="${esc(imgSegura(m.imagem))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure>` : '';
 function materiaCapaHtml(m, previa = false) {
   const href = previa ? '#redacao' : `#materia/${encodeURIComponent(m.id)}`;
-  return `<article class="caixa manchete aberta materia-folha"><span class="chapeu">${esc(m.chapeu || 'Da redação')}</span><h2><a href="${href}">${esc(m.titulo)}</a></h2><div class="corpo">${estampaDe(m)}<p>${esc(m.resumo || '')}</p></div><div class="assina"><span>Por ${esc(m.autor || 'Redação')}${pubData(m.data) ? ` · ${esc(pubData(m.data))}` : ''}</span><a class="leia" href="${href}">Ler a matéria →</a></div></article>`;
+  return `<article class="caixa manchete aberta materia-folha"${previa ? '' : ` data-quando="${quandoMateria(m)}"`}><span class="chapeu">${esc(m.chapeu || 'Da redação')}</span><h2><a href="${href}">${esc(m.titulo)}</a></h2><div class="corpo">${estampaDe(m)}<p>${esc(m.resumo || '')}</p></div><div class="assina"><span>Por ${esc(m.autor || 'Redação')}${pubData(m.data) ? ` · ${esc(pubData(m.data))}` : ''}</span><a class="leia" href="${href}">Ler a matéria →</a></div></article>`;
 }
 function materiaHtml(m) {
   return `<article class="materia-completa"><span class="chapeu">${esc(m.chapeu || 'Da redação')}</span><h2>${esc(m.titulo)}</h2>${m.resumo ? `<p class="materia-linha-fina">${esc(m.resumo)}</p>` : ''}<div class="assina"><span>Por ${esc(m.autor || 'Redação')}${pubData(m.data) ? ` · ${esc(pubData(m.data))}` : ''}</span><a class="leia" href="#materia">Todas as matérias →</a></div><div class="corpo">${estampaDe(m)}${corpoHtml(m.corpo)}</div></article>`;
@@ -2053,6 +2057,19 @@ const whatsBotao = (m, rotulo = 'Compartilhar no WhatsApp') => `<a class="btn-wh
 async function renderCapaMaterias() {
   const lista = await materias();
   $('#capa-materias').innerHTML = lista.slice(0, 2).map((m) => materiaCapaHtml(m)).join('');
+  ordenarCapa();
+}
+// Momento da matéria para ordenar a capa: a hora em que foi gravada, se foi no mesmo dia da data escolhida; senão, meio-dia da data.
+function quandoMateria(m) {
+  const gravada = Date.parse(m.atualizado_em || '');
+  if (gravada && new Date(gravada).toLocaleDateString('sv-SE') === m.data) return gravada;
+  return Date.parse(`${m.data}T12:00:00`) || 0;
+}
+// Capa: a publicação mais nova (Tibia.com ou Redação) vai para o topo como manchete; as demais, abertas abaixo.
+function ordenarCapa() {
+  const caixas = [$('#news-slide'), ...document.querySelectorAll('#capa-materias>article,#noticias-abertas>article')];
+  caixas.sort((a, b) => (Number(b.dataset.quando) || 0) - (Number(a.dataset.quando) || 0))
+    .forEach((el, i) => { el.style.order = i; el.classList.toggle('aberta', i > 0); });
 }
 // Proclamações de Tibia.com abrem inteiras aqui (#materia/tibia-ID), traduzidas por blocos para manter parágrafos e listas.
 const proclamacoes = new Map();
@@ -2102,7 +2119,7 @@ async function abrirProclamacao(id) {
   }
 }
 async function abrirMateria(id) {
-  if (id?.startsWith('tibia-')) return abrirProclamacao(id.slice(6));
+  if (/^tibia-\d+$/.test(id || '')) return abrirProclamacao(id.slice(6)); // matéria pode começar com "tibia-"
   const lista = await materias();
   const m = id && lista.find((x) => x.id === id);
   $('#out-materia').innerHTML = m ? `${materiaHtml(m).replace('Todas as matérias →</a>', `Todas as matérias →</a>${whatsBotao(m)}`)}<p class="materia-compartilhar">${whatsBotao(m)}</p>`
